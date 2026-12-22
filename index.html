@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1031,7 +1031,8 @@ const rbMax=(jp,y)=>rbSemua().reduce((m,x)=>{const r=x.jp===jp&&rbP(x.rg);return
 const rbNext=(jp,d)=>jp&&d?rbF(rbMax(jp,+d.slice(0,4)).n+1,d):'';
 const ownKey=()=>tGrp!=null?tGrp:tEd?gkey(t2.find(x=>x.id===tEd)||{}):null;
 const lama=(f,v)=>{const k=ownKey();return k!=null&&grpOf(k).some(i=>nn(i[f])===nn(v))};
-const pdmAda=v=>{const k=ownKey();return nn(v)?t2.find(i=>nn(i.pdm)===nn(v)&&gkey(i)!==k):null};
+const pdmKey=v=>{const m=String(v||'').trim().match(/^(PDM|PDS)-(\d+)\/LNGSA\/([^/]+)\/\d+\/(\d{4})$/i);return m?m[1].toUpperCase()+'-'+(+m[2])+'|'+m[3].toUpperCase()+'|'+m[4]:nn(v)};
+const pdmAda=v=>{const k=ownKey(),kk=pdmKey(v);return nn(v)?t2.find(i=>nn(i.pdm)&&pdmKey(i.pdm)===kk&&gkey(i)!==k):null};
 const rbAda=(v,jp)=>{const k=ownKey();return t2.find(i=>gkey(i)!==k&&rbSama(i.rg,i.jp,v,jp))};
 const rbPesan=(v,jp)=>pesan.find(p=>rbSama(p.rg,p.jp,v,jp)&&!rbDipakai(p));
 function hint(id,ok,t){const e=$(id);e.textContent=t;e.className='cek '+(ok===null?'':ok?'ok':'no')}
@@ -1049,8 +1050,10 @@ function pdmAuto(){if(ownKey()!=null)return;
   cur=el.value.trim(),m=cur.match(re),auto=!cur||cur===pdmLast;
  if(!jp||!tt){if(auto)el.value=pdmLast='';return}
  const k=m?m[1].toUpperCase():'PDM',y=tt.slice(0,4),ekor=`/LNGSA/${tj(jp)}.2/${tt.slice(5,7)}/${y}`;
- if(auto){let max=0;t2.forEach(i=>{const x=String(i.pdm||'').trim().match(re);if(x&&x[1].toUpperCase()===k&&i.pdm.trim().endsWith('/'+y))max=Math.max(max,+x[2])});
-  el.value=pdmLast=`${k}-${max+1}${ekor}`}
+ if(auto){const r2=/^(PDM|PDS)-(\d+)\/LNGSA\/([^/]+)\/\d+\/(\d{4})$/i,jn=(tj(jp)+'.2').toUpperCase(),used=new Set(),all=[];
+  t2.forEach(i=>{const x=String(i.pdm||'').trim().match(r2);if(x&&x[1].toUpperCase()===k&&x[4]===y){all.push(+x[2]);if(x[3].toUpperCase()===jn)used.add(+x[2])}});
+  let n=all.length?Math.min(...all):1;while(used.has(n))n++;
+  el.value=pdmLast=`${k}-${n}${ekor}`}
  else if(m)el.value=`${k}-${m[2]}${ekor}`;
  cekPdm()}
 function rbAuto(){pdmAuto();const el=$('e_rg'),jp=$('e_jp').value,tt=$('e_tt').value,baru=ownKey()==null,ps=$('e_ps').value,p=pesan.find(x=>x.id===ps);
@@ -1067,7 +1070,7 @@ function rbSiap(){pdmLast='';rbLast='';$('e_ps').innerHTML='';if(ownKey()==null)
 /* dipanggil saat simpan; mengembalikan false bila nomor ganda */
 function cekNomor(o){const k=ownKey();
  if(k==null&&rbLast&&nn(o.rg)===nn(rbLast))o.rg=rbNext(o.jp,o.tt);
- if(o.pdm&&!(k!=null&&lama('pdm',o.pdm))&&pdmAda(o.pdm)){alert('No. PDM/PDS '+o.pdm+' sudah dipakai. Untuk menambah barang bukti pada perkara itu, pakai "Edit Perkara".');return false}
+ if(o.pdm&&!(k!=null&&lama('pdm',o.pdm))&&pdmAda(o.pdm)){alert('No. PDM/PDS '+o.pdm+' sudah dipakai (nomor urut yang sama pada jenis perkara dan tahun yang sama tidak boleh dobel). Untuk menambah barang bukti pada perkara itu, pakai "Edit Perkara".');return false}
  if(o.rg&&!(k!=null&&lama('rg',o.rg)&&lama('jp',o.jp))){
   if(rbAda(o.rg,o.jp)){alert('No. register '+o.rg+' untuk jenis '+(tj(o.jp)||'—')+' sudah dipakai.');return false}
   const p=rbPesan(o.rg,o.jp);if(p&&$('e_ps').value!==p.id&&!confirm('Nomor '+o.rg+' dipesan oleh '+p.petugas+'. Tetap pakai untuk perkara ini?'))return false}
@@ -1093,10 +1096,10 @@ const listPt=id=>store(LISTS[id].key,LISTS[id].get());
 const usedNames=L=>[...new Set([...t2.map(i=>i[L.field]),...(L.byData?data.map(p=>p[L.field]):[])].map(x=>String(x||'').trim()).filter(Boolean))];
 function initLists(){Object.values(LISTS).forEach(L=>{let a=[];try{a=JSON.parse(lsg(L.key)||'[]')||[]}catch(e){}L.set(a);
  if(lsg(L.key)===null){L.set([...new Set([...(L.defaults||[]),...usedNames(L)])].map(n=>({id:uid(),n})));store(L.key,L.get())}})}
-function fillLists(){Object.values(LISTS).forEach(L=>{const act=L.get().map(j=>j.n).sort((a,b)=>a.localeCompare(b)),ex=usedNames(L).filter(n=>!act.includes(n)).sort((a,b)=>a.localeCompare(b));
+function fillLists(){Object.values(LISTS).forEach(L=>{const act=L.get().map(j=>j.n).sort((a,b)=>a.localeCompare(b,'id',{sensitivity:'base'})),ex=usedNames(L).filter(n=>!act.includes(n)).sort((a,b)=>a.localeCompare(b,'id',{sensitivity:'base'}));
  L.sel.forEach(id=>{const el=$(id);if(!el)return;const cur=el.value;
   el.innerHTML=`<option value="">${L.empty}</option>`+act.map(n=>`<option value="${esc(n)}">${esc(L.field==='jp'?tj(n):n)}</option>`).join('')+(ex.length?'<optgroup label="Tidak ada di daftar">'+ex.map(n=>`<option value="${esc(n)}">${esc(L.field==='jp'?tj(n):n)} (tidak aktif)</option>`).join('')+'</optgroup>':'');el.value=cur})})}
-function listR(id){const L=LISTS[id],A=[...L.get()].sort((a,b)=>cts(b.id)-cts(a.id));
+function listR(id){const L=LISTS[id],A=[...L.get()].sort((a,b)=>String(a.n).localeCompare(String(b.n),'id',{sensitivity:'base'}));
  $('mgl').innerHTML=A.length?A.map(j=>{const u=t2.filter(i=>i[L.field]===j.n).length+(L.byData?data.filter(p=>p[L.field]===j.n).length:0);return `<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--bd)">${L.avatar?av(j.n):jc(j.n)}<div style="flex:1;min-width:0"><div>${esc(L.field==='jp'?tj(j.n):j.n)}</div><div class="mu">${u?'dipakai di '+u+' data':'belum dipakai'}</div></div><button type="button" class="btn o s" onclick="listDel('${j.id}')">Hapus</button></div>`}).join(''):`<p class="mu">Belum ada ${L.label}. Tambahkan di atas.</p>`}
 function listMgr(id){const L=LISTS[id];mgCur=id;$('mgt').textContent=L.title;$('mgh').textContent=`Daftar ini jadi pilihan di form. Menghapus ${L.label} hanya menghilangkannya dari pilihan; data perkara yang sudah memakainya tetap tersimpan.`;$('mgi').placeholder=L.ph;$('mgi').value='';listR(id);$('mgd').showModal();setTimeout(()=>$('mgi').focus(),50)}
 async function listPut(id,j){const L=LISTS[id],a=L.get(),i=a.findIndex(x=>x.id===j.id);i<0?a.push(j):a[i]=j;listPt(id);
@@ -1179,7 +1182,7 @@ function lelSel(id,c){c?lsel.add(id):lsel.delete(id);lelBulk()}
 function lelBulk(){const its=[...lsel].map(id=>t2.find(x=>x.id===id)).filter(Boolean),el=$('lelbulk');if(!its.length){el.innerHTML='';return}
  const st=[...new Set(its.map(lsi))],wp=its.every(i=>lsi(i)>=1&&lsi(i)<4)?`<button class="btn o" onclick="lelWp([...lsel])">Tidak Laku / Wanprestasi (${its.length})</button>`:'';el.innerHTML=st.length===1&&st[0]<4?`<span class="mu">${its.length} dipilih</span><button class="btn g" onclick="lelOpen([...lsel],${st[0]+1})">${LNEXT[st[0]]} (${its.length})</button>${wp}`:wp?`<span class="mu">${its.length} dipilih</span>${wp}`:`<span class="mu">${its.length} dipilih · pilih barang di tahap yang sama (belum selesai) untuk proses sekaligus</span>`}
 const lelRows=()=>{const q=($('lelq').value||'').toLowerCase(),f=$('lels').value,yv=$('lely').value,gm=gmemo();
- return lrows().filter(i=>(!yv||(ltg(i)||'').slice(0,4)===yv)).map(i=>({i,g:gm(gkey(i))})).filter(({i,g})=>(f===''||lsi(i)===+f)&&(!q||cocok(q,i,g)))};
+ return lrows().slice().sort((a,b)=>cts(b.id)-cts(a.id)).filter(i=>(!yv||(ltg(i)||'').slice(0,4)===yv)).map(i=>({i,g:gm(gkey(i))})).filter(({i,g})=>(f===''||lsi(i)===+f)&&(!q||cocok(q,i,g)))};
 function drawLel(){const all=lrows(),yrs=[...new Set(all.map(i=>(ltg(i)||'').slice(0,4)).filter(Boolean))].sort().reverse(),ys=$('lely'),cy=ys.value;
  ys.innerHTML='<option value="">Semua tahun</option>'+yrs.map(y=>`<option>${y}</option>`).join('');ys.value=yrs.includes(cy)?cy:'';
  const ls=$('lels'),cl=ls.value;if(!ls.options.length)ls.innerHTML='<option value="">Semua proses</option>'+LS.map((a,n)=>`<option value="${n}">${a[1]}</option>`).join('');ls.value=cl;
@@ -1459,13 +1462,13 @@ page(hp());
  if(!db)return;
  const rc=db.collection('pesanrb');rc.onSnapshot(q=>{pesan=q.docs.map(d=>({id:d.id,...d.data()}));rbSimpan();if($('rbd').open)rbGambar()},()=>{});
  const col=db.collection('putusan');let first=true;
- const tc=db.collection('tahap2');let tf=true;tc.onSnapshot(async q=>{if(tf){tf=false;if(q.empty&&t2.length){try{for(const i of t2)await tc.doc(i.id).set(clone(i))}catch(e){}return}}t2=q.docs.map(d=>({id:d.id,...d.data()}));ptT();rT2()},()=>{});
+ const tc=db.collection('tahap2');let tf=true;tc.onSnapshot(async q=>{if(tf){tf=false;if(q.empty&&t2.length){try{for(const i of t2)await tc.doc(i.id).set(clone(i))}catch(e){}return}}t2=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>cts(b.id)-cts(a.id));ptT();rT2()},()=>{});
  Object.entries(LISTS).forEach(([id,L])=>{const jq=db.collection(L.col);let jf=true;jq.onSnapshot(async q=>{if(jf){jf=false;if(q.empty&&L.get().length){try{for(const j of L.get())await jq.doc(j.id).set(clone({n:j.n,dm:j.dm||0}))}catch(e){}return}}L.set(q.docs.map(d=>({id:d.id,n:d.data().n,dm:d.data().dm})));listPt(id);fillLists();if($('mgd').open&&mgCur===id)listR(id)},()=>{})});
  col.onSnapshot(async s=>{
   if(first){first=false;let local=false;try{local=!localStorage.getItem(MIG)&&data.length>0}catch(e){}
    if(s.empty&&local){try{for(const p of data)await col.doc(p.id).set(clone(p));localStorage.setItem(MIG,'1')}catch(e){}return}}
-  data=s.docs.map(d=>norm({id:d.id,...d.data()}));cache();render();$('mode').textContent='● Tersinkron ©2026 - Dwinuari'},
- e=>{db=null;$('mode').textContent='● Lokal ©2026 - Dwinuari'});
+  data=s.docs.map(d=>norm({id:d.id,...d.data()}));cache();render();$('mode').textContent='● Tersinkron'},
+ e=>{db=null;$('mode').textContent='● Lokal (browser ini)'});
 })();
 /* jarak antar perkara di semua tabel */
 (function(){const add=tb=>{const rows=[...tb.querySelectorAll('tr.sep')];if(!rows.some((r,i)=>i&&!(r.previousElementSibling&&r.previousElementSibling.classList.contains('gap'))))return;
