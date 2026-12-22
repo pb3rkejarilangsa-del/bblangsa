@@ -533,29 +533,19 @@ aside a.on{box-shadow:none!important}.sub{margin-left:14px!important;padding-lef
 <dialog id="pv"><img id="pvi" style="width:100%;border-radius:10px"><div style="text-align:right;margin-top:10px"><button class="btn o" onclick="pv.close()">Tutup</button></div></dialog>
 
 
-<div id="lk" style="display:none;position:fixed;inset:0;z-index:9999;background:var(--bg,#f4f6f5);align-items:center;justify-content:center;padding:20px">
-<div style="width:100%;max-width:340px;background:var(--card,#fff);border:1px solid var(--bd,#ddd);border-radius:16px;padding:26px 22px;text-align:center">
-<div style="font-size:34px">🔒</div><h2 style="margin:8px 0 14px;font-size:18px">Masukkan password</h2>
-<input id="lkp" type="password" autocomplete="current-password" placeholder="Password" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px 14px;text-align:center">
-<div id="lke" style="color:#dc2626;font-size:13px;min-height:18px;margin:8px 0"></div>
-<button id="lkb" style="width:100%;padding:12px;font-size:15px;border:0;border-radius:10px;background:var(--ac,#166534);color:#fff;cursor:pointer">Masuk</button>
-</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 /* ISI DUA BARIS INI dari Supabase: Project Settings > API (Project URL dan anon/publishable key) */
-const SB_URL='https://mikltnoiqysplloqcwrw.supabase.co',SB_KEY='sb_publishable_RXi1_oRg4VWxhG5AHU9asQ_HboHcp1K',SB_EMAIL='petugas@bb-langsa.app';
+/* Tanpa login: siapa pun yang memegang alamat aplikasi bisa membaca dan mengubah data. */
+const SB_URL='https://mikltnoiqysplloqcwrw.supabase.co',SB_KEY='sb_publishable_RXi1_oRg4VWxhG5AHU9asQ_HboHcp1K';
 window.SBDB={on:!!(SB_URL&&SB_KEY&&window.supabase),init(){
- const cl=supabase.createClient(SB_URL,SB_KEY),L={},T={},E=id=>document.getElementById(id),ov=E('lk');
- const keluar=async()=>{try{await cl.auth.signOut({scope:'local'})}catch(e){}try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()};
- const a=document.querySelector('aside');if(a){const k=document.createElement('a');k.href='#';k.textContent='🔒 Keluar';k.style.cssText='margin-top:auto;cursor:pointer';k.onclick=e=>{e.preventDefault();keluar()};a.appendChild(k)}
- const masuk=()=>new Promise(res=>{ov.style.display='flex';const go=async()=>{E('lke').textContent='';const {error}=await cl.auth.signInWithPassword({email:SB_EMAIL,password:E('lkp').value});if(error){E('lke').textContent=error.status===400?'Password salah':'Gagal masuk: '+error.message;E('lkp').value='';return}ov.style.display='none';res()};E('lkb').onclick=go;E('lkp').onkeydown=e=>{if(e.key==='Enter')go()};E('lkp').focus()});
+ const cl=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}}),L={},T={};
  const fetchAll=async col=>{let out=[],from=0;for(;;){const {data,error}=await cl.from('docs').select('id,data').eq('col',col).range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out.map(r=>({id:r.id,data:()=>r.data}))};
  const snap=async col=>{const docs=await fetchAll(col);(L[col]||[]).forEach(f=>f.ok({empty:!docs.length,docs}))};
  const later=col=>{clearTimeout(T[col]);T[col]=setTimeout(()=>snap(col).catch(()=>{}),150)};
  const ref=(col,id)=>({async set(o){const {error}=await cl.from('docs').upsert({col,id,data:o,updated_at:new Date().toISOString()});if(error)throw error;later(col)},async delete(){const {error}=await cl.from('docs').delete().eq('col',col).eq('id',id);if(error)throw error;later(col)}});
  const db={collection:col=>({doc:id=>ref(col,id),onSnapshot(ok,er){(L[col]=L[col]||[]).push({ok,er});snap(col).catch(e=>er&&er(e))}}),doc:p=>{const i=p.indexOf('/');return ref(p.slice(0,i),p.slice(i+1))}};
- return (async()=>{const {data}=await cl.auth.getSession();if(!data.session)await masuk();
-  cl.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>later((p.new&&p.new.col)||(p.old&&p.old.col))).subscribe();return db})()}};
+ cl.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>later((p.new&&p.new.col)||(p.old&&p.old.col))).subscribe();return db}};
 </script>
 <script>
 /* ════════════════════════════════════════════════════════════════════
