@@ -1464,8 +1464,8 @@ page(hp());
  col.onSnapshot(async s=>{
   if(first){first=false;let local=false;try{local=!localStorage.getItem(MIG)&&data.length>0}catch(e){}
    if(s.empty&&local){try{for(const p of data)await col.doc(p.id).set(clone(p));localStorage.setItem(MIG,'1')}catch(e){}return}}
-  data=s.docs.map(d=>norm({id:d.id,...d.data()}));cache();render();$('mode').textContent='● Tersinkron'},
- e=>{db=null;$('mode').textContent='● Lokal (browser ini)'});
+  data=s.docs.map(d=>norm({id:d.id,...d.data()}));cache();render();$('mode').textContent='● Tersinkron ©2026 - Dwinuari'},
+ e=>{db=null;$('mode').textContent='● Lokal ©2026 - Dwinuari'});
 })();
 /* jarak antar perkara di semua tabel */
 (function(){const add=tb=>{const rows=[...tb.querySelectorAll('tr.sep')];if(!rows.some((r,i)=>i&&!(r.previousElementSibling&&r.previousElementSibling.classList.contains('gap'))))return;
