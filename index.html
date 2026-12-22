@@ -331,6 +331,7 @@ aside a.on{box-shadow:none!important}.sub{margin-left:14px!important;padding-lef
  <a title="Impor CSV" onclick="$('csvf').click()"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg><span class="t">Impor CSV</span></a><input type="file" id="csvf" accept=".csv,text/csv" hidden onchange="importCSV(this)">
  <a title="Gelap / Terang" onclick="toggleTheme()"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="t">Gelap / Terang</span></a>
  <div id="mode">● Lokal (browser ini)</div>
+ <div id="cpr">© 2026 Dwinuari</div>
 </aside>
 <main id="mn">
  <div class="top"><h1>Monitoring Barang Bukti Dikembalikan</h1></div>
@@ -1551,5 +1552,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});
 #lap table td,#lap table th{padding:10px 12px}
 @media(max-width:860px){#lap .lg,#lap .lg.g2e,#lap .lg.g2{grid-template-columns:1fr 1fr;gap:12px}#lap .lg.g2e,#lap .lg.g2{grid-template-columns:1fr}#lap .card{padding:16px}#lap .big{font-size:24px}}
 </style>
+<style>#cpr{margin-top:8px;padding:0 12px 4px;font-size:11px;color:var(--sidetx,var(--mu));opacity:.6;white-space:nowrap}body.sc #cpr{display:none}@media print{#cpr{display:none}}</style>
 </body>
 </html>
