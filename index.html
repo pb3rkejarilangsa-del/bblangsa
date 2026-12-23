@@ -609,7 +609,7 @@ const KD=[['Uang',/\buang\b|rupiah|\brp\b/],['Narkotika',/sabu|shabu|ganja|narko
 ['Sawit',/sawit|brondolan/],['Pakaian',/baju|jaket|celana|pakaian|daster|kaos|kemeja|\brok\b|jilbab|sarung|sepatu|sandal/],
 ['Barang Lainnya',/kunci|helm|\btas\b|dompet|karung|kompresor/]];
 const JB=['Uang','Narkotika','Pakaian','Mobil','Motor','Kendaraan Lainnya','Handphone','Elektronik','Perhiasan','Senjata','Sawit','Dokumen','Barang Lainnya'];
-const jbOf=i=>i.jb||bbKind(i.bb).k,jbB=i=>`<span class="jb">${esc(jbOf(i))}</span> `,jbOk=(id,i)=>!$(id).value||jbOf(i)===$(id).value;
+const jbOf=i=>i.jb||bbKind(i.bb).k,jbB=i=>i&&i.id?`<span class="jb jbe" title="Klik untuk mengubah jenis" onclick="event.stopPropagation();jbEdit(this,'${i.id}')">${esc(jbOf(i))}</span> `:`<span class="jb">${esc(jbOf(i))}</span> `,jbOk=(id,i)=>!$(id).value||jbOf(i)===$(id).value;
 const jbP=(p,g,b)=>t2.find(x=>x.pid===p.id&&x.gid===g.id&&x.bb===b)||{bb:b};
 const UN='unit|buah|lembar|bidang|pucuk|butir|bungkus|paket|batang|ekor|set|pasang|helai|biji|bilah|kantong|bundel|potong|lusin';
 const DK={p:'Persidangan',q:'Dikembalikan',d:'Dikembalikan',m:'Dimusnahkan',l:'Lampiran Berkas',r:'Dirampas Negara'};
@@ -731,6 +731,7 @@ const ctxD=(T0,i,g)=>xo(i).st==='Selesai'?xo(i).tgl:g.ptg;
 function bbKind(t){t=String(t||'');const s=t.toLowerCase();let best=null;
  KD.forEach(([l,r])=>{const m=s.match(r);if(m&&(!best||m.index<best.i||(m.index===best.i&&m[0].length>best.n)))best={l,i:m.index,n:m[0].length}});
  let q=1;const mq=t.match(new RegExp('^\\s*(\\d{1,4})\\s*(?=\\(|(?:'+UN+')\\b)','i'));if(mq)q=+mq[1]||1;
+ if(best&&best.l!=='Narkotika'&&best.i>0&&KD[1][1].test(s))best={l:'Narkotika',i:0,n:0};
  if(!best)best={l:'Barang Lainnya'};
  return{k:best.l,q}}
 function stepsOf(i,g){const s=t2st(i),x=xo(i),n=lsi(i),l=lk(i),h=[['Tahap 2',true],['Putusan',!!g.pn&&s!=='p']];
@@ -975,7 +976,7 @@ function t2Det0(gi){const k=gks[gi];if(k==null)return;const g=gmf(k),its=grpOf(k
  $('t2v').showModal()}
 /* tempat penyimpanan per barang bukti; 'GBB' = Gudang Barang Bukti Tahap 2 (default) */
 const TPD='Gudang Barang Bukti Tahap 2',TPL=['Gudang Kendaraan','Halaman Kantor','Pelabuhan Bea Cukai','Dititipkan di PTPN'];
-const tpN=v=>!v||v==='GBB'||/barang bukti kejari/i.test(v)?TPD:v,tpL=i=>i&&i.id&&tpN(i.tp)!==TPD?`<div class="mu">Disimpan di ${esc(tpN(i.tp))}</div>`:'';
+const tpN=v=>!v||v==='GBB'||/barang bukti kejari/i.test(v)?TPD:v,tpL=i=>i&&i.id?`<button type="button" class="qrb" title="QR barang bukti" aria-label="QR barang bukti" onclick="event.stopPropagation();qrOpen('${i.id}')">${ic('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>')}</button>`+(tpN(i.tp)!==TPD?`<div class="mu">Disimpan di ${esc(tpN(i.tp))}</div>`:''):'';
 function tpSel(v){const L=[...new Set([...TPL,...t2.map(i=>i.tp).filter(x=>x&&tpN(x)!==TPD)])],cur=tpN(v);
  return `<div class="tpw"><select class="tps" aria-label="Tempat penyimpanan" onchange="tpO(this)"><option value="GBB">${TPD}</option>${L.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join('')}<option value="+">Tempat lain…</option></select><input class="tpo" placeholder="Tulis tempat penyimpanan" aria-label="Tempat penyimpanan lain" hidden></div>`}
 function tpO(el){const i=el.nextElementSibling;i.hidden=el.value!=='+';if(!i.hidden)i.focus()}
@@ -1032,7 +1033,7 @@ const rbMax=(jp,y)=>rbSemua().reduce((m,x)=>{const r=x.jp===jp&&rbP(x.rg);return
 const rbNext=(jp,d)=>jp&&d?rbF(rbMax(jp,+d.slice(0,4)).n+1,d):'';
 const ownKey=()=>tGrp!=null?tGrp:tEd?gkey(t2.find(x=>x.id===tEd)||{}):null;
 const lama=(f,v)=>{const k=ownKey();return k!=null&&grpOf(k).some(i=>nn(i[f])===nn(v))};
-const pdmKey=v=>{const m=String(v||'').trim().match(/^(PDM|PDS)-(\d+)\/LNGSA\/([^/]+)\/\d+\/(\d{4})$/i);return m?m[1].toUpperCase()+'-'+(+m[2])+'|'+m[3].toUpperCase()+'|'+m[4]:nn(v)};
+const pdmKey=v=>{const m=String(v||'').trim().match(/^(PDM|PDS)-(\d+)\/LNGSA\/([^/]+)\/(\d+)\/(\d{4})$/i);return m?m[1].toUpperCase()+'-'+(+m[2])+'|'+m[3].toUpperCase()+'|'+(+m[4])+'|'+m[5]:nn(v)};
 const pdmAda=v=>{const k=ownKey(),kk=pdmKey(v);return nn(v)?t2.find(i=>nn(i.pdm)&&pdmKey(i.pdm)===kk&&gkey(i)!==k):null};
 const rbAda=(v,jp)=>{const k=ownKey();return t2.find(i=>gkey(i)!==k&&rbSama(i.rg,i.jp,v,jp))};
 const rbPesan=(v,jp)=>pesan.find(p=>rbSama(p.rg,p.jp,v,jp)&&!rbDipakai(p));
@@ -1071,7 +1072,7 @@ function rbSiap(){pdmLast='';rbLast='';$('e_ps').innerHTML='';if(ownKey()==null)
 /* dipanggil saat simpan; mengembalikan false bila nomor ganda */
 function cekNomor(o){const k=ownKey();
  if(k==null&&rbLast&&nn(o.rg)===nn(rbLast))o.rg=rbNext(o.jp,o.tt);
- if(o.pdm&&!(k!=null&&lama('pdm',o.pdm))&&pdmAda(o.pdm)){alert('No. PDM/PDS '+o.pdm+' sudah dipakai (nomor urut yang sama pada jenis perkara dan tahun yang sama tidak boleh dobel). Untuk menambah barang bukti pada perkara itu, pakai "Edit Perkara".');return false}
+ if(o.pdm&&!(k!=null&&lama('pdm',o.pdm))&&pdmAda(o.pdm)){alert('No. PDM/PDS '+o.pdm+' sudah dipakai. Untuk menambah barang bukti pada perkara itu, pakai "Edit Perkara".');return false}
  if(o.rg&&!(k!=null&&lama('rg',o.rg)&&lama('jp',o.jp))){
   if(rbAda(o.rg,o.jp)){alert('No. register '+o.rg+' untuk jenis '+(tj(o.jp)||'—')+' sudah dipakai.');return false}
   const p=rbPesan(o.rg,o.jp);if(p&&$('e_ps').value!==p.id&&!confirm('Nomor '+o.rg+' dipesan oleh '+p.petugas+'. Tetap pakai untuk perkara ini?'))return false}
@@ -1463,7 +1464,7 @@ page(hp());
  if(!db)return;
  const rc=db.collection('pesanrb');rc.onSnapshot(q=>{pesan=q.docs.map(d=>({id:d.id,...d.data()}));rbSimpan();if($('rbd').open)rbGambar()},()=>{});
  const col=db.collection('putusan');let first=true;
- const tc=db.collection('tahap2');let tf=true;tc.onSnapshot(async q=>{if(tf){tf=false;if(q.empty&&t2.length){try{for(const i of t2)await tc.doc(i.id).set(clone(i))}catch(e){}return}}t2=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>cts(b.id)-cts(a.id));ptT();rT2()},()=>{});
+ const tc=db.collection('tahap2');let tf=true;tc.onSnapshot(async q=>{if(tf){tf=false;if(q.empty&&t2.length){try{for(const i of t2)await tc.doc(i.id).set(clone(i))}catch(e){}return}}t2=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>cts(b.id)-cts(a.id));ptT();rT2();window.scanShow&&scanShow(true)},()=>{});
  Object.entries(LISTS).forEach(([id,L])=>{const jq=db.collection(L.col);let jf=true;jq.onSnapshot(async q=>{if(jf){jf=false;if(q.empty&&L.get().length){try{for(const j of L.get())await jq.doc(j.id).set(clone({n:j.n,dm:j.dm||0}))}catch(e){}return}}L.set(q.docs.map(d=>({id:d.id,n:d.data().n,dm:d.data().dm})));listPt(id);fillLists();if($('mgd').open&&mgCur===id)listR(id)},()=>{})});
  col.onSnapshot(async s=>{
   if(first){first=false;let local=false;try{local=!localStorage.getItem(MIG)&&data.length>0}catch(e){}
@@ -1553,5 +1554,45 @@ addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});
 @media(max-width:860px){#lap .lg,#lap .lg.g2e,#lap .lg.g2{grid-template-columns:1fr 1fr;gap:12px}#lap .lg.g2e,#lap .lg.g2{grid-template-columns:1fr}#lap .card{padding:16px}#lap .big{font-size:24px}}
 </style>
 <style>#cpr{margin-top:8px;padding:0 12px 4px;font-size:11px;color:var(--sidetx,var(--mu));opacity:.6;white-space:nowrap}body.sc #cpr{display:none}@media print{#cpr{display:none}}</style>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+.qrb{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:6px;padding:0;border:1px solid var(--bd);border-radius:7px;background:transparent;color:var(--mu);cursor:pointer;vertical-align:middle}
+.qrb svg{width:14px;height:14px}.qrb:hover{color:var(--ac);border-color:var(--ac)}
+#qrd{max-width:380px;width:calc(100% - 32px);text-align:center}
+#qrd .qs svg{width:230px;max-width:100%;height:auto;background:#fff;padding:6px;border-radius:8px}
+#qrd .qu{font-size:11px;word-break:break-all;color:var(--mu);margin:8px 0}
+#scv{position:fixed;inset:0;z-index:9998;background:var(--bg,#f4f6f5);overflow:auto;padding:18px;display:flex;justify-content:center;align-items:flex-start}
+#scv .sc{width:100%;max-width:460px;background:var(--card,#fff);border:1px solid var(--bd,#ddd);border-radius:16px;padding:22px}
+#scv .scr{padding:11px 0;border-top:1px solid var(--bd,#ddd)}#scv .scr small{display:block;font-size:11px;color:var(--mu);margin-bottom:2px}
+</style>
+<script>
+const qrUrl=id=>location.origin+location.pathname+'?bb='+encodeURIComponent(id);
+const qrSvg=(u,c)=>{if(typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:c||6,margin:2,scalable:true})};
+const qrInfo=i=>{const g=gmemo()(gkey(i));return {g,t:[['Barang bukti',i.bb],['Terdakwa',g.td],['No. perkara',g.pdm],['No. register',g.rg]]}};
+function qrOpen(id){const i=t2.find(x=>x.id===id);if(!i)return;let d=$('qrd');if(!d){d=document.createElement('dialog');d.id='qrd';document.body.appendChild(d)}
+ const u=qrUrl(id),{g}=qrInfo(i),sv=qrSvg(u);
+ d.innerHTML=`<h2 style="font-size:16px;margin:0 0 4px">${esc(i.bb)}</h2><p class="mu" style="margin:0 0 12px;font-size:13px">${esc(g.td||'—')} · ${esc(g.pdm||g.rg||'—')}</p><div class="qs">${sv||'<p class="mu">Pustaka QR gagal dimuat. Periksa koneksi internet lalu coba lagi.</p>'}</div>${location.protocol==='file:'?'<p style="color:#dc2626;font-size:12px">Buka aplikasi dari alamat Vercel supaya QR ini bisa dipindai dari HP.</p>':''}<div class="qu">${esc(u)}</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn g" onclick="qrCetak('${id}')">Cetak label</button><button type="button" class="btn o" onclick="navigator.clipboard&&navigator.clipboard.writeText('${u.replace(/'/g,"")}');this.textContent='Tersalin'">Salin link</button><button type="button" class="btn o" onclick="$('qrd').close()">Tutup</button></div>`;
+ d.showModal()}
+function qrCetak(id){const i=t2.find(x=>x.id===id);if(!i)return;const {g}=qrInfo(i),sv=qrSvg(qrUrl(id),8),w=open('','_blank');if(!w)return alert('Izinkan pop-up untuk mencetak label.');
+ w.document.write(`<!doctype html><meta charset="utf-8"><title>Label ${esc(i.bb)}</title><style>body{margin:0;font-family:system-ui,sans-serif}.l{display:flex;gap:12px;align-items:center;width:90mm;border:1px solid #000;padding:4mm;margin:6mm;box-sizing:border-box}.l svg{width:34mm;height:34mm;flex:none}.t{font-size:10pt;line-height:1.35}.t b{font-size:12pt}</style><div class="l">${sv}<div class="t"><b>${esc(i.bb)}</b><br>${esc(g.td||'')}<br>${esc(g.pdm||'')}<br>RB: ${esc(g.rg||'-')}</div></div>`);w.document.close();w.focus();setTimeout(()=>w.print(),400)}
+const scId=new URLSearchParams(location.search).get('bb');
+function scanClose(){const v=$('scv');if(v)v.remove();history.replaceState(null,'',location.pathname)}
+function scanShow(fin){if(!scId||window.scDone===2)return;let v=$('scv');if(!v){v=document.createElement('div');v.id='scv';document.body.appendChild(v)}
+ const i=t2.find(x=>x.id===scId);
+ if(!i){v.innerHTML=`<div class="sc"><p class="mu" style="margin:0">${fin?'Data barang bukti tidak ditemukan.':'Memuat data…'}</p>${fin?'<button type="button" class="btn o" style="margin-top:14px" onclick="scanClose()">Buka aplikasi</button>':''}</div>`;return}
+ const g=gmemo()(gkey(i)),s=t2st(i),lamp=lampBtn(g.lamp||i.lamp),R=(a,b)=>b?`<div class="scr"><small>${a}</small>${b}</div>`:'';
+ v.innerHTML=`<div class="sc"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><small class="mu">Barang bukti</small><h2 style="font-size:20px;margin:2px 0 8px">${esc(i.bb)}</h2></div>${g.jk?av(g.jk,40):''}</div>${kc(sl(s)?'q':'s',DK[s])}<div style="margin-top:12px">${R('Terdakwa',esc(g.td))}${R('Jaksa Penuntut Umum',esc(g.jk))}${R('No. perkara',esc(g.pdm)+' '+jc(g.jp))}${R('No. register barang bukti',esc(g.rg))}${R('No. putusan',esc(g.pn))}${tpN(i.tp)!==TPD?R('Disimpan di',esc(tpN(i.tp))):''}</div>${lamp?`<div style="margin-top:12px">${lamp}</div>`:''}<button type="button" class="btn o" style="margin-top:16px;width:100%" onclick="scanClose()">Buka aplikasi</button></div>`;
+ if(fin)window.scDone=2}
+if(scId)scanShow(false);
+</script>
+<style>.jbe{cursor:pointer}.jbe:hover{outline:1px solid var(--ac);outline-offset:1px}select.jbs2{font-size:12px;padding:2px 4px;margin-right:4px;max-width:150px}</style>
+<script>
+function jbEdit(el,id){const i=t2.find(x=>x.id===id);if(!i)return;const sel=document.createElement('select');sel.className='jbs2';
+ sel.innerHTML=`<option value="">Otomatis (${esc(bbKind(i.bb).k)})</option>`+JB.map(k=>`<option ${i.jb===k?'selected':''}>${k}</option>`).join('');
+ const back=()=>{if(sel.parentNode)sel.replaceWith(el)};
+ sel.onclick=e=>e.stopPropagation();sel.onblur=()=>setTimeout(back,150);
+ sel.onchange=async()=>{const v=sel.value;sel.disabled=true;let ok=false;try{ok=await putT([{...i,jb:v}])}catch(e){}if(!ok){alert('Gagal menyimpan jenis barang bukti.');back()}};
+ el.replaceWith(sel);sel.focus()}
+</script>
 </body>
 </html>
