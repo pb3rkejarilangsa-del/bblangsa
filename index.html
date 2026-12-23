@@ -536,17 +536,21 @@ aside a.on{box-shadow:none!important}.sub{margin-left:14px!important;padding-lef
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-/* ISI DUA BARIS INI dari Supabase: Project Settings > API (Project URL dan anon/publishable key) */
-/* Tanpa login: siapa pun yang memegang alamat aplikasi bisa membaca dan mengubah data. */
+/* Tanpa login dan tanpa kata kunci: siapa pun yang membuka tautan langsung masuk. */
 const SB_URL='https://mikltnoiqysplloqcwrw.supabase.co',SB_KEY='sb_publishable_RXi1_oRg4VWxhG5AHU9asQ_HboHcp1K';
-window.SBDB={on:!!(SB_URL&&SB_KEY&&window.supabase),init(){
- const cl=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}}),L={},T={};
- const fetchAll=async col=>{let out=[],from=0;for(;;){const {data,error}=await cl.from('docs').select('id,data').eq('col',col).range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out.map(r=>({id:r.id,data:()=>r.data}))};
- const snap=async col=>{const docs=await fetchAll(col);(L[col]||[]).forEach(f=>f.ok({empty:!docs.length,docs}))};
+try{localStorage.removeItem('bb_key');if(/kunci=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+window.HASKEY=false;
+window.SBSCAN=id=>supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}}).rpc('scan_data',{p_id:id}).then(r=>r.data||[]);
+window.SBDB={on:!!(SB_URL&&SB_KEY&&window.supabase),async init(){
+ const cl=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}}),L={},T={},C={},S={};
+ const fetchAll=async col=>{let out=[],from=0;for(;;){const {data,error}=await cl.from('docs').select('id,data').eq('col',col).range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out};
+ const snap=async(col,force)=>{const raw=await fetchAll(col),sg=JSON.stringify(raw);if(!force&&S[col]===sg)return;S[col]=sg;const docs=raw.map(r=>({id:r.id,data:()=>r.data}));C[col]={empty:!docs.length,docs};(L[col]||[]).forEach(f=>f.ok(C[col]))};
  const later=col=>{clearTimeout(T[col]);T[col]=setTimeout(()=>snap(col).catch(()=>{}),150)};
  const ref=(col,id)=>({async set(o){const {error}=await cl.from('docs').upsert({col,id,data:o,updated_at:new Date().toISOString()});if(error)throw error;later(col)},async delete(){const {error}=await cl.from('docs').delete().eq('col',col).eq('id',id);if(error)throw error;later(col)}});
- const db={collection:col=>({doc:id=>ref(col,id),onSnapshot(ok,er){(L[col]=L[col]||[]).push({ok,er});snap(col).catch(e=>er&&er(e))}}),doc:p=>{const i=p.indexOf('/');return ref(p.slice(0,i),p.slice(i+1))}};
- cl.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>later((p.new&&p.new.col)||(p.old&&p.old.col))).subscribe();return db}};
+ const db={collection:col=>({doc:id=>ref(col,id),onSnapshot(okf,er){(L[col]=L[col]||[]).push({ok:okf,er});if(C[col])okf(C[col]);else snap(col,true).catch(e=>er&&er(e))}}),doc:p=>{const i=p.indexOf('/');return ref(p.slice(0,i),p.slice(i+1))}};
+ const segar=()=>Object.keys(L).forEach(c=>snap(c).catch(()=>{}));
+ setInterval(segar,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)segar()});
+ return db}};
 </script>
 <script>
 /* ════════════════════════════════════════════════════════════════════
@@ -1587,13 +1591,13 @@ function scanClose(){const v=$('scv');if(v)v.remove();history.replaceState(null,
 function scanShow(fin){if(!scId||window.scDone===2)return;let v=$('scv');if(!v){v=document.createElement('div');v.id='scv';document.body.appendChild(v)}
  const i=t2.find(x=>x.id===scId);
  if(i&&scP){scanP(v,i);if(fin)window.scDone=2;return}
- if(!i){v.innerHTML=`<div class="sc"><p class="mu" style="margin:0">${fin?'Data barang bukti tidak ditemukan.':'Memuat data…'}</p>${fin?'<button type="button" class="btn o" style="margin-top:14px" onclick="scanClose()">Buka aplikasi</button>':''}</div>`;return}
+ if(!i){v.innerHTML=`<div class="sc"><p class="mu" style="margin:0">${fin?'Data barang bukti tidak ditemukan.':'Memuat data…'}</p></div>`;return}
  const g=gmemo()(gkey(i)),s=t2st(i),lamp=lampBtn(g.lamp||i.lamp),R=(a,b)=>b?`<div class="scr"><small>${a}</small>${b}</div>`:'';
- v.innerHTML=`<div class="sc"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><small class="mu">Barang bukti</small><h2 style="font-size:20px;margin:2px 0 8px">${esc(i.bb)}</h2></div>${g.jk?av(g.jk,40):''}</div>${kc(sl(s)?'q':'s',DK[s])}<div style="margin-top:12px">${R('Terdakwa',esc(g.td))}${R('Jaksa Penuntut Umum',esc(g.jk))}${R('No. perkara',esc(g.pdm)+' '+jc(g.jp))}${R('No. register barang bukti',esc(g.rg))}${R('No. putusan',esc(g.pn))}${tpN(i.tp)!==TPD?R('Disimpan di',esc(tpN(i.tp))):''}</div>${lamp?`<div style="margin-top:12px">${lamp}</div>`:''}<button type="button" class="btn o" style="margin-top:16px;width:100%" onclick="scanClose()">Buka aplikasi</button></div>`;
+ v.innerHTML=`<div class="sc"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><small class="mu">Barang bukti</small><h2 style="font-size:20px;margin:2px 0 8px">${esc(i.bb)}</h2></div>${g.jk?av(g.jk,40):''}</div>${kc(sl(s)?'q':'s',DK[s])}<div style="margin-top:12px">${R('Terdakwa',esc(g.td))}${R('Jaksa Penuntut Umum',esc(g.jk))}${R('No. perkara',esc(g.pdm)+' '+jc(g.jp))}${R('No. register barang bukti',esc(g.rg))}${R('No. putusan',esc(g.pn))}${tpN(i.tp)!==TPD?R('Disimpan di',esc(tpN(i.tp))):''}</div>${lamp?`<div style="margin-top:12px">${lamp}</div>`:''}</div>`;
  if(fin)window.scDone=2}
 function scanP(v,i){const g=gmemo()(gkey(i)),its=t2.filter(x=>gkey(x)===gkey(i)),lamp=lampBtn(g.lamp||i.lamp),R=(a,b)=>b?`<div class="scr"><small>${a}</small>${b}</div>`:'';
- v.innerHTML=`<div class="sc"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><small class="mu">Perkara</small><h2 style="font-size:20px;margin:2px 0 8px">${esc(g.td||'—')}</h2></div>${g.jk?av(g.jk,40):''}</div><div>${R('No. perkara',esc(g.pdm)+' '+jc(g.jp))}${R('No. register barang bukti',esc(g.rg))}${R('Jaksa Penuntut Umum',esc(g.jk))}${R('No. putusan',esc(g.pn))}</div><div class="scr"><small>Barang bukti (${its.length})</small>${its.map(x=>{const s=t2st(x);return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0"><div><span class="jb">${esc(jbOf(x))}</span> ${esc(x.bb)}</div>${kc(sl(s)?'q':'s',DK[s])}</div>`}).join('')}</div>${lamp?`<div style="margin-top:6px">${lamp}</div>`:''}<button type="button" class="btn o" style="margin-top:16px;width:100%" onclick="scanClose()">Buka aplikasi</button></div>`}
-if(scId)scanShow(false);
+ v.innerHTML=`<div class="sc"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><small class="mu">Perkara</small><h2 style="font-size:20px;margin:2px 0 8px">${esc(g.td||'—')}</h2></div>${g.jk?av(g.jk,40):''}</div><div>${R('No. perkara',esc(g.pdm)+' '+jc(g.jp))}${R('No. register barang bukti',esc(g.rg))}${R('Jaksa Penuntut Umum',esc(g.jk))}${R('No. putusan',esc(g.pn))}</div><div class="scr"><small>Barang bukti (${its.length})</small>${its.map(x=>{const s=t2st(x);return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0"><div><span class="jb">${esc(jbOf(x))}</span> ${esc(x.bb)}</div>${kc(sl(s)?'q':'s',DK[s])}</div>`}).join('')}</div>${lamp?`<div style="margin-top:6px">${lamp}</div>`:''}</div>`}
+if(scId){scanShow(false);if(!window.HASKEY&&window.SBSCAN){SBSCAN(scId).then(a=>{t2=a;scanShow(true)}).catch(()=>{t2=[];scanShow(true)})}}
 </script>
 <style>.jbe{cursor:pointer}.jbe:hover{outline:1px solid var(--ac);outline-offset:1px}select.jbs2{font-size:12px;padding:2px 4px;margin-right:4px;max-width:150px}</style>
 <script>
@@ -1604,5 +1608,6 @@ function jbEdit(el,id){const i=t2.find(x=>x.id===id);if(!i)return;const sel=docu
  sel.onchange=async()=>{const v=sel.value;sel.disabled=true;let ok=false;try{ok=await putT([{...i,jb:v}])}catch(e){}if(!ok){alert('Gagal menyimpan jenis barang bukti.');back()}};
  el.replaceWith(sel);sel.focus()}
 </script>
+<style>html.nokey #scv button[onclick*="scanClose"]{display:none}</style>
 </body>
 </html>
