@@ -327,8 +327,6 @@ aside a.on{box-shadow:none!important}.sub{margin-left:14px!important;padding-lef
   <a id="xl" title="Lampirkan Berkas Perkara" onclick="page('lampir')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11-9.2 9.2a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg><span class="t">Berkas Dilampirkan</span></a>
  </div>
  <a id="nl" title="Laporan" onclick="page('lap')"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 17V9"/><path d="M13 17V5"/><path d="M18 17v-6"/></svg><span class="t">Laporan</span></a>
- <a title="Ekspor CSV" onclick="exportCSV()"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span class="t">Ekspor CSV</span></a>
- <a title="Impor CSV" onclick="$('csvf').click()"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg><span class="t">Impor CSV</span></a><input type="file" id="csvf" accept=".csv,text/csv" hidden onchange="importCSV(this)">
  <a title="Gelap / Terang" onclick="toggleTheme()"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="t">Gelap / Terang</span></a>
  <div id="mode">● Lokal (browser ini)</div>
  <div id="cpr">© 2026 Dwinuari</div>
@@ -365,7 +363,7 @@ aside a.on{box-shadow:none!important}.sub{margin-left:14px!important;padding-lef
  <div class="seg"><button id="t2sl" onclick="t2View('list')">Daftar</button><button id="t2sc" onclick="t2View('card')">Kartu</button></div><button class="btn o" onclick="t2Xlsx()">Download Excel</button><button class="lk" id="t2dm" onclick="delDm()" style="display:none"></button></div>
  <div id="t2l" data-v="list" style="display:contents"><div class="card tw"><table><thead><tr><th>Terdakwa / Perkara</th><th>JPU</th><th>Barang Bukti</th><th>Putusan BB</th><th>Status BB</th></tr></thead><tbody id="t2b"></tbody></table></div><div class="cg" id="t2g"></div></div>
  <div class="pgr" id="t2pg"></div>
- <p id="t2e" class="mu" style="display:none;padding:14px">Belum ada data. Impor CSV Tahap 2 atau tambah Barang Bukti manual.</p>
+ <p id="t2e" class="mu" style="display:none;padding:14px">Belum ada data. Tambahkan Barang Bukti lewat tombol “Tambah Barang Bukti”.</p>
 </section>
 <section id="dsh">
  <div class="top"><div><h1>Dashboard</h1><p class="mu" id="dsub" style="margin:4px 0 0"></p></div></div>
@@ -649,7 +647,7 @@ const monthRange=v=>{const[y,m]=v.split('-').map(Number);return[isoD(new Date(y,
 const cts=id=>{const m=/^p([0-9a-z]{8})/.exec(String(id||''));return m?parseInt(m[1],36):0};
 const nd=s=>{s=String(s||'').trim();const m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);return m?`${m[3]}-${pad(m[2])}-${pad(m[1])}`:s.slice(0,10)};
 const nk=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-function printLap(){const r=document.documentElement,o=r.dataset.theme;r.dataset.theme='light';const f=()=>{if(o)r.dataset.theme=o;else delete r.dataset.theme;removeEventListener('afterprint',f)};addEventListener('afterprint',f);try{print()}catch(e){f();alert('Cetak tidak tersedia, gunakan Ekspor CSV.')}}
+function printLap(){const r=document.documentElement,o=r.dataset.theme;r.dataset.theme='light';const f=()=>{if(o)r.dataset.theme=o;else delete r.dataset.theme;removeEventListener('afterprint',f)};addEventListener('afterprint',f);try{print()}catch(e){f();alert('Cetak tidak tersedia di perangkat ini.')}}
 function toggleSb(){const c=document.body.classList.toggle('sc');try{localStorage.setItem('sb',c?'1':'')}catch(e){}}
 try{if(localStorage.getItem('sb'))document.body.classList.add('sc')}catch(e){}
 
@@ -724,6 +722,8 @@ const gmf=k=>{const it=grpOf(k),o={};GF.forEach(f=>o[f]=(it.find(x=>x[f])||{})[f
 function t2Rng(){const w=$('t2w').value;if(!w)return null;const k={today:'hari',week:'minggu',month:'bulan',lmonth:'bln_lalu',year:'tahun',lyear:'thn_lalu'}[w];return k?rangeOf(k):[$('t2d1').value||'0000-01-01',$('t2d2').value||'9999-12-31']}
 const t2Dt=(i,g)=>g.tt||(cts(i.id)?isoD(new Date(cts(i.id))):'');
 const exDone=(i,s,l)=>s==='p'?null:s==='d'?!!(l&&l.g&&l.g.st==='Selesai'):s==='q'?false:!!(i.x&&i.x.st==='Selesai');
+/* Tahap 2: tgl. Tahap 2 terbaru di atas (jika kosong, tgl. input); seri diurutkan dari input terakhir */
+const t2Ord=(m,gm)=>{const d={},o={},x={};Object.keys(m).forEach(k=>{const g=gm(k);d[k]=m[k].map(i=>t2Dt(i,g)).sort().pop()||'';o[k]=Math.max(...m[k].map(i=>cts(i.id)));x[k]=Math.max(...m[k].map(i=>(T2().pos.get(i)??-1)))});return Object.keys(m).sort((a,b)=>(d[a]<d[b]?1:d[a]>d[b]?-1:0)||(o[b]-o[a])||(x[b]-x[a]))};
 const gOrd=m=>{const o={},x={};Object.keys(m).forEach(k=>{o[k]=Math.max(...m[k].map(i=>cts(i.id)));x[k]=Math.max(...m[k].map(i=>(T2().pos.get(i)??-1)))});return Object.keys(m).sort((a,b)=>(o[b]-o[a])||(x[b]-x[a]))};
 const xk=()=>EX[exp]?EX[exp][2]:'';
 const xo=i=>i.x||{st:'Draft'},xs=i=>xo(i).st==='Selesai'?'Selesai':'Draft';
@@ -810,9 +810,24 @@ function barsSvg(ms,S,W=900,H=230,u=''){const L=34,T=10,Bt=26,R=10,iw=W-L-R,ih=H
  for(let i=0;i<=4;i++){const v=nt/4*i,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--bd)"/><text class="ax" x="${L-6}" y="${y+3}" text-anchor="end">${r1(v)}</text>`}
  ms.forEach((m,i)=>{const cx=L+(i+.5)*iw/k;let b=0;S.forEach(x=>{const v=x.a[i];if(v>0){g+=`<rect x="${r1(cx-bw/2)}" y="${Y(b+v)}" width="${r1(bw)}" height="${r1(Y(b)-Y(b+v))}" rx="3" fill="currentColor" class="${x.c}"><title>${x.l} · ${BLN[+m.slice(5)-1]} ${m.slice(0,4)}: ${v}${u}</title></rect>`;b+=v}});g+=`<text class="ax" x="${r1(cx)}" y="${H-8}" text-anchor="middle">${BLN[+m.slice(5)-1]}${m.slice(5)==='01'||i===0?" '"+m.slice(2,4):''}</text>`});
  return `<svg viewBox="0 0 ${W} ${H}" class="cv">${g}</svg>`}
-const lgd=a=>`<div class="lgd">${a.map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</div>`,cdx=(t,s,b)=>`<div class="card"><h2 class="ct">${t}</h2><p class="cs">${s}</p>${b}</div>`;
-const kpx=(a,bb,pk,sub,pc)=>`<div class="card"><p>${a}</p><div class="big">${NF(bb)} <small>Barang Bukti dari ${pk} perkara</small></div><div class="mu" style="font-size:11px;margin-top:2px">${sub}</div>${pc==null?'':`<div class="bar"><i style="width:${pc}%"></i></div>`}</div>`;
-const kpv=(a,v,sub)=>`<div class="card"><p>${a}</p><div class="big">${v}</div><div class="mu" style="font-size:11px;margin-top:2px">${sub}</div></div>`;
+const lgd=a=>`<div class="lgd">${a.map(([c,t])=>`<span><i class="${c}"></i>${t}</span>`).join('')}</div>`;
+const PAL=['c1','c2','c3','c5','c4'],TNM={'Alur Lelang':'c2','Nilai Laku per Bulan':'c1','Riwayat Tidak Laku / Wanprestasi':'c4','Menunggu Tindakan Lelang':'c5'};
+const cdx=(t,s,b,tn)=>`<div class="card pnx tn-${tn||TNM[t]||'c1'}"><div class="ph"><h2 class="ct">${t}</h2><p class="cs">${s}</p></div><div class="pbd">${b||'<p class="mu" style="margin:0;text-align:center;padding:14px 0">Belum ada data.</p>'}</div></div>`;
+/* bar horizontal berperingkat */
+const hb=(a,o={})=>{if(!a.length)return '<p class="mu" style="margin:0">Belum ada data.</p>';const mx=o.max||Math.max(...a.map(x=>x.max||x.v),1),tot=o.tot||a.reduce((q,x)=>q+x.v,0)||1;
+ return `<div class="hb">${a.map((x,n)=>`<div class="hr tn-${x.c||PAL[n%5]}" title="${esc(x.l)}: ${x.t!=null?x.t:x.v}"><span class="hl">${esc(x.l)}</span><div class="ht"><i style="width:${x.v?Math.max(3,Math.round(x.v/(x.max||mx)*100)):0}%"></i></div><b class="hv">${x.t!=null?x.t:NF(x.v)}</b><span class="hp">${x.p!=null?x.p:pctOf(x.v,tot)+'%'}</span></div>`).join('')}</div>`};
+/* donat + legenda di samping */
+const dnb=(ps,c,sub)=>{const T=ps.reduce((a,p)=>a+p.v,0)||1;return `<div class="dnb">${segDonut(ps,c,sub)}<div class="dlg">${ps.map(p=>`<div class="tn-${p.c}"><i></i><span>${esc(p.l)}</span><b>${NF(p.v)}</b><em>${pctOf(p.v,T)}%</em></div>`).join('')}</div></div>`};
+/* kolom vertikal sederhana */
+function colSvg(a,W=420,H=170){const L=28,T=16,Bt=26,R=6,iw=W-L-R,ih=H-T-Bt,n=a.length||1,mx=Math.max(4,Math.ceil(Math.max(...a.map(x=>x.v),1)/4)*4),bw=Math.min(56,iw/n*.55);let g='';
+ for(let i=0;i<=4;i++){const v=mx/4*i,y=r1(T+ih-v/mx*ih);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--bd)" ${i?'stroke-dasharray="3 4"':''}/><text class="ax" x="${L-5}" y="${y+3}" text-anchor="end">${r1(v)}</text>`}
+ a.forEach((x,i)=>{const cx=L+(i+.5)*iw/n,h=Math.max(x.v?3:0,x.v/mx*ih),y=T+ih-h;g+=`<rect x="${r1(cx-bw/2)}" y="${r1(y)}" width="${r1(bw)}" height="${r1(h)}" rx="6" fill="currentColor" class="${x.c}"><title>${esc(x.l)}: ${x.v}</title></rect><text class="ax" x="${r1(cx)}" y="${r1(y-5)}" text-anchor="middle" style="fill:var(--tx);font-weight:700;font-size:11px">${x.v}</text><text class="ax" x="${r1(cx)}" y="${H-8}" text-anchor="middle">${esc(x.l)}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" class="cv">${g}</svg>`}
+/* sinkronisasi Arssys per perkara */
+const syncPanel=(L,t,tn)=>{const m={};L.forEach(x=>m[gkey(x.i)]=x.g);const gs=Object.values(m),y=gs.filter(g=>g.sy).length,last=gs.map(g=>g.sy).filter(Boolean).sort().pop();
+ return cdx(t||'Sinkronisasi Arssys',gs.length?`${gs.length} perkara${last?' · sync terakhir '+syT(last):''}`:'Belum ada perkara.',dnb([{v:y,c:'c1',l:'Sudah Sync'},{v:gs.length-y,c:'c5',l:'Belum Sync'}],pctOf(y,gs.length)+'%','sudah sync'),tn||'c2')};
+const kpx=(a,bb,pk,sub,pc)=>`<div class="card kx"><p>${a}</p><div class="big">${NF(bb)} <small>Barang Bukti dari ${pk} perkara</small></div><div class="ksub">${sub}</div>${pc==null?'':`<div class="bar"><i style="width:${pc}%"></i></div>`}</div>`;
+const kpv=(a,v,sub,pc)=>`<div class="card kx"><p>${a}</p><div class="big">${v}</div><div class="ksub">${sub}</div>${pc==null?'':`<div class="bar"><i style="width:${pc}%"></i></div>`}</div>`;
 
 /* ══════════════════════════════════════════════════════════════════════
    6. MESIN BERKAS
@@ -915,33 +930,7 @@ function rmB(i,j){draft[i].bb.splice(j,1);draw()}
 function shrink(f){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('gagal')),'image/jpeg',.75)};im.onerror=no;rd(f).then(u=>im.src=u)})}
 function showImg(pid,gid){const g=data.find(d=>d.id===pid).groups.find(g=>g.id===gid);$('pvi').src=g.img;$('pv').showModal()}
 
-/* ── FITUR · Impor / Ekspor CSV Pengembalian ── */
-/* laporan */
-function parseCSV(t){const r=[];let row=[],f='',q=false;t=t.replace(/^\ufeff/,'');
- for(let i=0;i<t.length;i++){const c=t[i];
-  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
-  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
-  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';r.push(row);row=[]}else f+=c}
- if(f||row.length){row.push(f);r.push(row)}return r.filter(x=>x.some(v=>v.trim()))}
-async function importCSV(inp){const f=inp.files[0];inp.value='';if(!f)return;
- const r=parseCSV(await f.text()),h=r.shift()||[],ix=n=>h.indexOf(n);
- if(ix('Nomor Putusan')<0||ix('Barang Bukti')<0){alert('Format CSV tidak dikenali. Gunakan file hasil Ekspor CSV.');return}
- const v=(x,n)=>(x[ix(n)]||'').trim(),m={};
- r.forEach(x=>{const np=v(x,'Nomor Putusan');if(!np)return;
-  const p=m[np]=m[np]||mkP({id:uid(),np,tp:v(x,'Tgl Putusan'),tk:v(x,'Tingkat')||TK[0],jk:v(x,'Jaksa Penuntut Umum'),td:v(x,'Terdakwa'),rg:(v(x,'No Register Barang Bukti')||v(x,'No Register BB')),p48:v(x,'No P-48'),p48t:v(x,'Tgl P-48'),b18:v(x,'No B-18'),b18t:v(x,'Tgl B-18'),pdm:(v(x,'No Perkara (PDM/PDS)')||v(x,'No Perkara (PDM)'))});
-  const dk=v(x,'Dikembalikan kepada'),st=v(x,'Status')==='Selesai'?'Selesai':'Draft',te=v(x,'Tgl Eksekusi');
-  let g=p.groups.find(g=>g.dk===dk&&g.st===st&&g.te===te);
-  if(!g){const u=k=>{const s=v(x,k);return isHttps(s)?s:''};g={...newG(),dk,st,te,img:u('Link Foto'),doc:u('Link Dokumen'),bb:[]};p.groups.push(g)}
-  const b=v(x,'Barang Bukti');if(b)g.bb.push(b)});
- let a=0,s=0;for(const p of Object.values(m)){if(data.some(d=>d.np===p.np)){s++;continue}p.groups.forEach(g=>{if(!g.bb.length)g.bb=['']});if(await putP(p))a++}
- alert(`Impor selesai: ${a} putusan ditambahkan, ${s} dilewati (nomor sudah ada).`)}
-async function exportCSV(){const h=['Nomor Putusan','Tgl Putusan','Tingkat','Jaksa Penuntut Umum','Terdakwa','No Register Barang Bukti','No P-48','Tgl P-48','No B-18','Tgl B-18','Dikembalikan kepada','Barang Bukti','Status','Tgl Eksekusi','Link Foto','Link Dokumen','No Perkara (PDM/PDS)'];
- const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const rows=pairs().flatMap(({p,g})=>g.bb.map(b=>[p.np,p.tp,p.tk,p.jk,p.td,p.rg,p.p48,p.p48t,p.b18,p.b18t,g.dk,b,g.st,g.te,isHttps(g.img)?g.img:'',isHttps(g.doc)?g.doc:'',p.pdm||'']));
- const csv='\ufeff'+[h].concat(rows).map(r=>r.map(q).join(',')).join('\n');
- await saveFile('monitoring-bb.csv',csv,'text/csv')}
-
-/* ── FITUR · Tahap 2 (daftar, detail, edit, impor) ── */
+/* ── FITUR · Tahap 2 (daftar, detail, edit) ── */
 function t2W(){$('t2cw').style.display=$('t2w').value==='custom'?'inline-flex':'none';rT2()}
 function t2K(f,pf){$('t2s').value=f;$('t2pf').value=pf;rT2()}
 function t2View(v){t2vw=v;rT2()}
@@ -966,7 +955,7 @@ function rT2(){const q=$('t2q').value.toLowerCase(),f=$('t2s').value,j=$('t2j').
  $('t2k').innerHTML=[['Total',base,'','',''],['Persidangan',base.filter(i=>!gd(gkey(i))),'','dr','p'],['Inkracht',base.filter(i=>gd(gkey(i))),'','ok','s'],['Dikembalikan',by('Dikembalikan'),'k','','q'],['Dimusnahkan',by('Dimusnahkan'),'m','','m'],['Dirampas Negara',by('Dirampas untuk Negara'),'r','','r'],['Lampiran Berkas',by('Dilampirkan Berkas Perkara'),'l','','l']].map(([a,l,f,pf,cl])=>`<div class="card st" onclick="t2K('${f}','${pf}')" data-on="${f===$('t2s').value&&pf===$('t2pf').value?1:0}"><p>${a}</p><div class="big ${cl?'v-'+cl:''}" ${cl?'style="color:var(--kc)"':''}>${nP(l)} <small>perkara</small></div><div class="mu">${l.length} Barang Bukti</div></div>`).join('');
  vis2=base.filter(i=>(!f||t2st(i)===f||(f==='k'&&/[qd]/.test(t2st(i))))&&(!j||gm(gkey(i)).jp===j)&&jbOk('t2jb',i)&&(!$('t2sy').value||(gm(gkey(i)).sy?'y':'n')===$('t2sy').value)&&(!$('t2pf').value||(gd(gkey(i))?'ok':'dr')===$('t2pf').value)&&(!q||cocok(q,i,gm(gkey(i)))));
  sel=new Set([...sel].filter(id=>vis2.some(r=>r.id===id&&sl(t2st(r)))));
- const m={};vis2.forEach(i=>(m[gkey(i)]=m[gkey(i)]||[]).push(i));gks=gOrd(m);
+ const m={};vis2.forEach(i=>(m[gkey(i)]=m[gkey(i)]||[]).push(i));gks=t2Ord(m,gm);
  const sg=[q,f,j,$('t2sy').value,$('t2jb').value,$('t2pf').value,$('t2w').value,$('t2d1').value,$('t2d2').value,pgS('t2').s].join('|');if(sg!==t2sig){pgS('t2').p=1;t2sig=sg}
  const [pa,pb]=pgR('t2',gks.length);pageIds=[];let h='',cds='';
  gks.slice(pa,pb).forEach((k,ii)=>{const gi=pa+ii,rs=m[k],g=gm(k),dn=gdn(k),cx=rs.filter(i=>t2st(i)!=='d').length,cp=rs.filter(i=>t2st(i)==='p').length,meta=[g.tt&&'Tahap 2: '+tgl(g.tt)].filter(Boolean).join(' · ');
@@ -1022,33 +1011,6 @@ async function saveT(){const o={};['pdm','rg','td','jk','st','jp','tt','idt','pa
  if(await putT(its))t2d.close()}
 async function delT(){const i=t2.find(x=>x.id===tEd);if(!i||!(await askPw('Hapus barang bukti ini dari daftar Tahap 2?')))return;
  t2=t2.filter(x=>x.id!==tEd);ptT();if(db){try{await db.doc('tahap2/'+tEd).delete()}catch(e){alert('Gagal menghapus.');return}}t2d.close();rT2()}
-async function impT2(inp){const f=inp.files[0];inp.value='';if(!f)return;const r=parseCSV(await f.text()),h=(r.shift()||[]).map(nk),ix={};
- for(const k in AL)ix[k]=h.findIndex(x=>AL[k].includes(x));
- if(ix.bb<0||(ix.pdm<0&&ix.rg<0)){alert('Kolom tidak dikenali. Minimal harus ada kolom Barang Bukti dan No. Perkara atau No. Register Barang Bukti.\nKolom terbaca: '+h.join(', '));return}
- const v=(x,k)=>ix[k]<0?'':(x[ix[k]]||'').trim(),key=i=>[i.pdm,i.rg,i.bb].join('|').toLowerCase(),nw=[],up=[];let sk=0;
- r.forEach(x=>{const bb=v(x,'bb');if(!bb)return;const it={pdm:v(x,'pdm'),rg:v(x,'rg'),td:v(x,'td'),jk:v(x,'jk'),jp:v(x,'jp').toUpperCase(),tp:/^gbb$/i.test(v(x,'tp'))?'GBB':v(x,'tp'),idt:v(x,'idt'),pasal:v(x,'pasal'),tt:nd(v(x,'tt')),p31:v(x,'p31'),lamp:isHttps(v(x,'lamp'))?v(x,'lamp'):'',bb,st:ix.st<0?'Dikembalikan':pst(v(x,'st')),pid:'',gid:''};
-  const ex=t2.find(i=>key(i)===key(it))||nw.find(i=>key(i)===key(it));
-  if(!ex)nw.push({id:uid(),...it});else if(t2.includes(ex)){const mg={...ex};let ch=false;['td','jk','jp','tp','idt','pasal','tt','p31','lamp','ctt'].forEach(k=>{if(!ex[k]&&it[k]){mg[k]=it[k];ch=true}});if(ex.st!==it.st&&!lk(ex)){mg.st=it.st;ch=true}ch?up.push(mg):sk++}else sk++});
- if(await putT([...nw,...up]))alert(`Impor Tahap 2 selesai: ${nw.length} Barang Bukti baru, ${up.length} diperbarui (status/kolom yang tadinya kosong), ${sk} dilewati (sudah ada).`+(ix.st<0?'\nKolom status tidak ditemukan, semua Barang Bukti dianggap Dikembalikan.':''))}
-
-/* ── FITUR · Nomor PDM/PDS & register RB (cek ganda, otomatis, pesan nomor) ── */
-const KRB='bb_rb_v1';let pesan=[],rbLast='';
-try{pesan=JSON.parse(lsg(KRB)||'[]')||[]}catch(e){}
-const nn=s=>String(s||'').replace(/\s+/g,'').toUpperCase();
-const rbP=s=>{const m=nn(s).match(/^(\d+)\/RB-2\/(\d{1,2})\/(\d{4})$/);return m?{n:+m[1],b:+m[2],y:+m[3]}:null};
-const rbF=(n,d)=>`${n}/RB-2/${d.slice(5,7)}/${d.slice(0,4)}`;
-/* urutan nomor berjalan per jenis perkara per tahun; bulan tidak mengulang urutan */
-const rbSama=(a,ja,b,jb)=>{if(!a||!b||ja!==jb)return false;const x=rbP(a),y=rbP(b);return x&&y?x.n===y.n&&x.y===y.y:nn(a)===nn(b)};
-const rbDipakai=p=>t2.some(i=>rbSama(i.rg,i.jp,p.rg,p.jp));
-const rbSemua=()=>[...t2.map(i=>({rg:i.rg,jp:i.jp})),...pesan];
-const rbMax=(jp,y)=>rbSemua().reduce((m,x)=>{const r=x.jp===jp&&rbP(x.rg);return r&&r.y===y&&r.n>m.n?{n:r.n,rg:x.rg}:m},{n:0,rg:''});
-const rbNext=(jp,d)=>jp&&d?rbF(rbMax(jp,+d.slice(0,4)).n+1,d):'';
-const ownKey=()=>tGrp!=null?tGrp:tEd?gkey(t2.find(x=>x.id===tEd)||{}):null;
-const lama=(f,v)=>{const k=ownKey();return k!=null&&grpOf(k).some(i=>nn(i[f])===nn(v))};
-const pdmKey=v=>{const m=String(v||'').trim().match(/^(PDM|PDS)-(\d+)\/LNGSA\/([^/]+)\/(\d+)\/(\d{4})$/i);return m?m[1].toUpperCase()+'-'+(+m[2])+'|'+m[3].toUpperCase()+'|'+(+m[4])+'|'+m[5]:nn(v)};
-const pdmAda=v=>{const k=ownKey(),kk=pdmKey(v);return nn(v)?t2.find(i=>nn(i.pdm)&&pdmKey(i.pdm)===kk&&gkey(i)!==k):null};
-const rbAda=(v,jp)=>{const k=ownKey();return t2.find(i=>gkey(i)!==k&&rbSama(i.rg,i.jp,v,jp))};
-const rbPesan=(v,jp)=>pesan.find(p=>rbSama(p.rg,p.jp,v,jp)&&!rbDipakai(p));
 function hint(id,ok,t){const e=$(id);e.textContent=t;e.className='cek '+(ok===null?'':ok?'ok':'no')}
 function cekPdm(){const v=$('e_pdm').value.trim(),d=pdmAda(v);if(!v)hint('h_pdm',null,'');else if(d)hint('h_pdm',false,'Sudah dipakai: terdakwa '+(d.td||'—')+(d.jp?' · '+tj(d.jp):''));else hint('h_pdm',true,'Belum dipakai')}
 function cekRb(){const v=$('e_rg').value.trim(),jp=$('e_jp').value,tt=$('e_tt').value,y=+(tt||isoD(new Date())).slice(0,4);
@@ -1336,7 +1298,7 @@ function drawLapRet(){
  let ms=[];if(dts.length){let[y,m]=dts[0].split('-').map(Number);const e=dts[dts.length-1];for(let i=0;i<60;i++){const k=y+'-'+pad(m);ms.push(k);if(k>=e)break;if(++m>12){m=1;y++}}}ms=ms.slice(-18);
  const by=fn=>ms.map(k=>rows.filter(x=>fn(x)===k).reduce((a,x)=>a+n(x.g),0));
  const A=by(x=>mk(x.p.tp)),B=by(x=>S(x)?mk(x.g.te):''),Dm=by(x=>S(x)?'':mk(x.p.tp)),Pm=ms.map(k=>new Set(rows.filter(x=>mk(x.p.tp)===k).map(x=>x.p.id)).size);
- const mc=(a,v,s,sp)=>`<div class="card"><p>${a}</p><div class="mc"><div class="big">${v} <small>${s}</small></div>${sp}</div></div>`;
+ const mc=(a,v,s,sp)=>`<div class="card kx"><p>${a}</p><div class="mc"><div class="big">${v} <small>${s}</small></div>${sp}</div></div>`;
  const yr=[...new Set(rows.filter(x=>S(x)&&x.g.te).map(x=>x.g.te.slice(0,4)))].sort(),hc={};rows.filter(x=>S(x)&&x.g.te).forEach(x=>{const k=x.g.te.slice(0,7);hc[k]=(hc[k]||0)+n(x.g)});const hx=Math.max(...Object.values(hc),1);
  const hm=yr.length?`<div class="hm"><span></span>${'JFMAMJJASOND'.split('').map(c=>`<span style="text-align:center">${c}</span>`).join('')}`+yr.map(y=>`<span>${y}</span>`+Array.from({length:12},(_,i)=>{const v=hc[y+'-'+pad(i+1)]||0;return `<b style="${v?'opacity:'+r1(.25+.75*v/hx):'background:var(--bd)'}" title="${BLN[i]} ${y}: ${v} Barang Bukti"></b>`}).join('')).join('')+'</div>':'<p class="mu">Belum ada Barang Bukti yang dikembalikan pada periode ini.</p>';
  const jm={};rows.forEach(x=>{const k=x.p.jk.trim()||'Tanpa JPU',o=jm[k]=jm[k]||{t:0,s:0};o.t+=n(x.g);if(S(x))o.s+=n(x.g)});
@@ -1347,12 +1309,14 @@ function drawLapRet(){
  const lab=k=>k==='—'?'Tanpa tanggal':(mode==='b'?BLN[+k.slice(5)-1]+' '+k.slice(0,4):k);
  const rk=Object.keys(rm).sort(),[ra,rb]=pgR('lrk',rk.length),rr=rk.slice(ra,rb).map(k=>{const o=rm[k];return `<tr><td>${lab(k)}</td><td>${o.p.size}</td><td>${o.t}</td><td>${o.s}</td><td>${o.t-o.s}</td><td>${pctOf(o.s,o.t)}%</td></tr>`}).join('');
  const v3=[pct,pctOf(pt,pids.size),pctOf(gs,rows.length)];
- return `<div class="lg g4">${mc('Total Barang Bukti',NF(tot),'dari '+pids.size+' putusan',spark(A,'c1'))}${mc('Barang Bukti dikembalikan',NF(sel),pct+'%',spark(B,'c2'))}${mc('Belum dikembalikan',NF(dra),'draft',spark(Dm,'c5',1))}</div>
- <div class="card"><h2 class="ct">Tren bulanan</h2><p class="cs">Barang Bukti masuk (Tgl. Putusan) dibanding Barang Bukti dikembalikan (Tgl. Eksekusi)</p><div class="lgd"><span><i class="c1"></i>Barang Bukti masuk</span><span><i class="c2"></i>Barang Bukti dikembalikan</span></div>${areaSvg(ms,A,B)}</div>
- <div class="lg g2e"><div class="card"><h2 class="ct">Lama penyelesaian</h2><p class="cs">Rata-rata Tgl. Putusan sampai Tgl. Eksekusi</p>${gaugeSvg(avg,tg)}<div class="tg">Target ≤ <input id="lg" type="number" min="1" value="${tg}" onchange="drawLap()"> hari ${ds.length?`<span class="bd ${avg<=tg?'t':'r'}">${avg<=tg?'Sesuai target':'Di atas target'}</span>`:'<span class="mu">belum ada data</span>'}</div></div>
- <div class="card"><h2 class="ct">Kinerja per JPU</h2><p class="cs">Enam JPU dengan Barang Bukti terbanyak; bilah = porsi yang sudah dikembalikan</p>${jl}</div></div>
- <div class="lg g2"><div class="card"><h2 class="ct">Barang Bukti belum dikembalikan</h2><p class="cs">${ag.length?ag.length+' penerima, diurutkan dari yang paling lama (umur dihitung sejak Tgl. Putusan)':'Semua Barang Bukti pada periode ini sudah dikembalikan.'}</p>${ag.length?`<div class="sc2"><table><thead><tr><th>Putusan</th><th>Barang Bukti</th><th>Umur</th><th>Prioritas</th></tr></thead><tbody>${agr}</tbody></table></div><div class="pgr pgs">${pgHTML('lag',ag.length,'penerima','drawLap')}</div>`:''}</div>
- <div class="card"><h2 class="ct">Rekapitulasi</h2><p class="cs">Berdasarkan ${bs.options[bs.selectedIndex].text}</p><div class="sc2"><table class="rt"><thead><tr><th>${mode==='b'?'Bulan':'Tahun'}</th><th>Putusan</th><th>Barang Bukti</th><th>Selesai</th><th>Draft</th><th>%</th></tr></thead><tbody>${rr}<tr style="font-weight:700"><td>Total</td><td>${pids.size}</td><td>${tot}</td><td>${sel}</td><td>${dra}</td><td>${pct}%</td></tr></tbody></table></div><div class="pgr pgs">${pgHTML('lrk',rk.length,mode==='b'?'bulan':'tahun','drawLap')}</div></div></div>`}
+   const jb2={};rows.forEach(x=>x.g.bb.forEach(b=>{const k=jbOf(jbP(x.p,x.g,b));jb2[k]=(jb2[k]||0)+1}));
+  const jbi=Object.entries(jb2).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v],q)=>({l:k,v,c:PAL[q%5]})),jpi=Object.entries(jm).sort((a,b)=>b[1].t-a[1].t).slice(0,6).map(([k,o],q)=>({l:k,v:o.s,max:o.t,t:o.s+'/'+o.t,p:pctOf(o.s,o.t)+'%',c:PAL[q%5]}));
+  return `<div class="lg g3">${mc('Total Barang Bukti',NF(tot),'dari '+pids.size+' putusan',spark(A,'c1'))}${mc('Barang Bukti Dikembalikan',NF(sel),pct+'%',spark(B,'c2'))}${mc('Belum Dikembalikan',NF(dra),'draft',spark(Dm,'c5',1))}</div>
+  <div class="lg g2e">${cdx('Tren Bulanan','Barang Bukti masuk (Tgl. Putusan) dibanding dikembalikan (Tgl. Eksekusi)',lgd([['c1','Barang Bukti masuk'],['c2','Barang Bukti dikembalikan']])+areaSvg(ms,A,B,560,220),'c2')}
+  ${cdx('Lama Penyelesaian','Rata-rata Tgl. Putusan sampai Tgl. Eksekusi',gaugeSvg(avg,tg)+`<div class="tg">Target ≤ <input id="lg" type="number" min="1" value="${tg}" onchange="drawLap()"> hari ${ds.length?`<span class="bd ${avg<=tg?'t':'r'}">${avg<=tg?'Sesuai target':'Di atas target'}</span>`:'<span class="mu">belum ada data</span>'}</div>`,'c3')}</div>
+  <div class="lg g3">${cdx('Status Pengembalian','Barang Bukti selesai dibanding masih draft',dnb([{v:sel,c:'c1',l:'Selesai'},{v:dra,c:'c5',l:'Draft'}],pct+'%','selesai'),'c1')}${cdx('Kinerja per JPU','Enam JPU terbanyak; bilah = porsi yang sudah dikembalikan',hb(jpi),'c2')}${cdx('Jenis Barang Bukti','Barang Bukti pada periode ini',hb(jbi,{tot}),'c3')}</div>
+  <div class="lg g2">${cdx('Belum Dikembalikan',ag.length?ag.length+' penerima, diurutkan dari yang paling lama (umur sejak Tgl. Putusan)':'Semua Barang Bukti pada periode ini sudah dikembalikan.',ag.length?`<div class="sc2"><table><thead><tr><th>Putusan</th><th>Barang Bukti</th><th>Umur</th><th>Prioritas</th></tr></thead><tbody>${agr}</tbody></table></div><div class="pgr pgs">${pgHTML('lag',ag.length,'penerima','drawLap')}</div>`:'','c4')}
+  ${cdx('Rekapitulasi','Berdasarkan '+bs.options[bs.selectedIndex].text,`<div class="sc2"><table class="rt"><thead><tr><th>${mode==='b'?'Bulan':'Tahun'}</th><th>Putusan</th><th>Barang Bukti</th><th>Selesai</th><th>Draft</th><th>%</th></tr></thead><tbody>${rr}<tr style="font-weight:700"><td>Total</td><td>${pids.size}</td><td>${tot}</td><td>${sel}</td><td>${dra}</td><td>${pct}%</td></tr></tbody></table></div><div class="pgr pgs">${pgHTML('lrk',rk.length,mode==='b'?'bulan':'tahun','drawLap')}</div>`,'c1')}</div>`}
 async function delBb(id){const i=t2.find(x=>x.id===id);if(!i)return;if(!(await askPw('Hapus barang bukti "'+i.bb+'" dari Tahap 2?')))return;await rmT([id]);t2v.close();rT2()}
 async function delPk(gi){const k=gks[gi];if(k==null)return;const ids=grpOf(k).map(x=>x.id);if(!ids.length)return;if(!(await askPw('Hapus perkara ini beserta '+ids.length+' barang bukti dari Tahap 2?')))return;await rmT(ids);t2v.close();rT2()}
 const lTab=k=>{ltab=k;drawLap()},lMonth=()=>{const v=$('lmn').value;if(!v)return;[$('pf').value,$('pt2').value]=monthRange(v);render()};
@@ -1374,55 +1338,60 @@ function lapAlerts(D){const{A,nP}=D,al=[],add=(lv,txt,l,go)=>{if(l.length)al.pus
  add('a','Sudah ditaksasi, belum laku lelang',ls(2),"page('lelang')");
  add('r','Laku lelang, PNBP belum disetor',ls(3),"page('lelang')");
  al.sort((a,b)=>(a.lv==='r'?0:1)-(b.lv==='r'?0:1));
- return `<div class="card"><h2 class="ct">Perlu tindakan</h2><p class="cs">Pekerjaan yang masih menggantung (tidak terpengaruh filter periode)</p>`+(al.length?al.map(a=>`<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--bd)"><i style="width:9px;height:9px;border-radius:50%;flex:none;background:var(${a.lv==='r'?'--c4':'--c5'})"></i><div style="flex:1;min-width:0">${a.txt}</div><b style="white-space:nowrap">${a.cnt||`${a.l.length} Barang Bukti dari ${nP(a.l)} perkara`}</b><button class="pbn lam" onclick="${a.go}">Buka →</button></div>`).join(''):'<p class="mu">Tidak ada pekerjaan tertunda. Semua tuntas.</p>')+'</div>'}
+   return cdx('Perlu Tindakan','Pekerjaan yang masih menggantung (tidak terpengaruh filter periode)',al.length?al.map(a=>`<div class="al2"><i class="${a.lv==='r'?'r':''}"></i><div class="at">${a.txt}</div><b>${a.cnt||`${a.l.length} Barang Bukti dari ${nP(a.l)} perkara`}</b><button class="pbn lam" onclick="${a.go}">Buka →</button></div>`).join(''):'<p class="mu" style="margin:0">Tidak ada pekerjaan tertunda. Semua tuntas.</p>','c4')}
 function lapRing(D){const{A,nP,done,ev,inR,pc}=D,R=data.flatMap(p=>p.groups.map(g=>({p,g}))),rr=R.filter(x=>x.g.st==='Selesai'&&inR(x.g.te)),rb=l=>l.reduce((a,x)=>a+x.g.bb.length,0);
  const ctx=(c)=>{const L=A.filter(x=>x.s===c),d=L.filter(x=>done(x)&&inR(ev(x)));return{L,d}},m=ctx('m'),l=ctx('l'),r=ctx('r');
  const LL=A.filter(x=>x.s==='r'&&done(x)),pn=LL.filter(x=>lsi(x.i)===4&&inR(lo(x.i).tLk)),pv=pn.reduce((a,x)=>a+(+lo(x.i).nLaku||0),0);
  const totR=R.reduce((a,x)=>a+x.g.bb.length,0);
- const cards=[kpx('Dikembalikan',rb(rr),new Set(rr.map(x=>x.p.id)).size,`selesai · dari total ${totR} Barang Bukti (${pc(rb(rr),totR)}%)`),kpx('Dimusnahkan',m.d.length,nP(m.d),`terlaksana · dari total ${m.L.length} Barang Bukti`),kpx('Lampiran berkas',l.d.length,nP(l.d),`terlaksana · dari total ${l.L.length} Barang Bukti`),kpx('Rampasan dieksekusi',r.d.length,nP(r.d),`dari total ${r.L.length} Barang Bukti · lelang PNBP ${rpf(pv)}`)];
+ const cards=[kpx('Dikembalikan',rb(rr),new Set(rr.map(x=>x.p.id)).size,`selesai · dari total ${totR} Barang Bukti (${pc(rb(rr),totR)}%)`),kpx('Dimusnahkan',m.d.length,nP(m.d),`terlaksana · dari total ${m.L.length} Barang Bukti`),kpx('Lampiran Berkas',l.d.length,nP(l.d),`terlaksana · dari total ${l.L.length} Barang Bukti`),kpx('Rampasan Dieksekusi',r.d.length,nP(r.d),`dari total ${r.L.length} Barang Bukti · lelang PNBP ${rpf(pv)}`)];
  const ds=[...rr.map(x=>x.g.te),...m.d.map(ev),...l.d.map(ev),...r.d.map(ev)],ms=mrng(ds),by=(L,f)=>ms.map(k=>L.filter(x=>(f(x)||'').slice(0,7)===k).reduce((a,x)=>a+(x.g&&x.g.bb?x.g.bb.length:1),0));
  const S=[{c:'c1',l:'Dikembalikan',a:by(rr,x=>x.g.te)},{c:'c2',l:'Dimusnahkan',a:by(m.d,ev)},{c:'c3',l:'Lampiran',a:by(l.d,ev)},{c:'c5',l:'Rampasan',a:by(r.d,ev)}];
- return lapAlerts(D)+`<div class="sl">Pencapaian · ${$('lsub').textContent.split(' · ').pop()}</div><div class="lg g4">${cards.join('')}</div>`+cdx('Pelaksanaan per bulan','Barang Bukti yang selesai dilaksanakan, dipisah per jenis tindakan',lgd(S.map(x=>[x.c,x.l]))+barsSvg(ms,S))}
+   const comp=[{v:rb(rr),c:'c1',l:'Dikembalikan'},{v:m.d.length,c:'c2',l:'Dimusnahkan'},{v:l.d.length,c:'c3',l:'Lampiran Berkas'},{v:r.d.length,c:'c5',l:'Rampasan'}],ct=comp.reduce((a,x)=>a+x.v,0);
+  return lapAlerts(D)+`<div class="sl">Pencapaian · ${$('lsub').textContent.split(' · ').pop()}</div><div class="lg g4 tn-ring">${cards.join('')}</div>
+  <div class="lg g2e">${cdx('Pelaksanaan per Bulan','Barang Bukti yang selesai dilaksanakan, dipisah per jenis tindakan',lgd(S.map(x=>[x.c,x.l]))+barsSvg(ms,S,560,220),'c2')}${cdx('Komposisi Pelaksanaan','Porsi tiap jenis tindakan pada periode ini',dnb(comp,NF(ct),'Barang Bukti'),'c1')}</div>
+  <div class="lg g2e">${kindCard(D.A,'Jenis Barang Bukti di Langsa','saat ini, semua tahap')}${syncPanel(D.A)}</div>`}
 function lapCtx(D,code,nm,verb){const{A,nP,done,ev,inR,pc}=D,L=A.filter(x=>x.s===code),B=L.filter(x=>inR(ev(x))),dn=B.filter(done),dr=B.filter(x=>!done(x));
- const ms=mrng(B.map(ev)),by=(l)=>ms.map(k=>l.filter(x=>(ev(x)||'').slice(0,7)===k).length),p=pc(dn.length,B.length),ag=dr.map(x=>({x,d:ageD(x.g.ptg)})).sort((a,b)=>(b.d??-1e9)-(a.d??-1e9));
- const [a,b]=pgR('l'+code,ag.length),rows=ag.slice(a,b).map(({x,d})=>`<tr><td><b>${esc(x.g.pn||'No. putusan belum diisi')}</b><div class="mu">${esc(x.g.td||'—')}</div></td><td>${jbB(x.i)}${esc(x.i.bb)}${tpL(x.i)}</td><td>${d==null?'—':d+' hari'}</td><td>${ageB(d)}</td></tr>`).join('');
- return `<div class="sl">${nm}</div><div class="lg g4">${kpx('Total Barang Bukti',B.length,nP(B),'pada periode ini')}${kpx('Sudah '+verb,dn.length,nP(dn),p+'% dari total',p)}${kpx('Belum '+verb,dr.length,nP(dr),'menunggu pelaksanaan')}</div>
- <div class="lg g2e">${cdx('Pelaksanaan per bulan','Barang Bukti selesai (tgl. pelaksanaan) dibanding Barang Bukti belum (tgl. putusan)',lgd([['c1','Selesai'],['c5','Belum']])+barsSvg(ms,[{c:'c1',l:'Selesai',a:by(dn)},{c:'c5',l:'Belum',a:by(dr)}],560,230))}
- ${cdx('Belum dilaksanakan',ag.length?ag.length+' Barang Bukti, diurutkan dari yang paling lama (sejak tgl. putusan)':'Semua Barang Bukti sudah dilaksanakan.',ag.length?`<div class="sc2"><table><thead><tr><th>Putusan</th><th>Barang bukti</th><th>Umur</th><th>Prioritas</th></tr></thead><tbody>${rows}</tbody></table></div><div class="pgr pgs">${pgHTML('l'+code,ag.length,'Barang Bukti','drawLap')}</div>`:'')}</div>`}
+  const ms=mrng(B.map(ev)),by=l=>ms.map(k=>l.filter(x=>(ev(x)||'').slice(0,7)===k).length),p=pc(dn.length,B.length),ag=dr.map(x=>({x,d:ageD(x.g.ptg)})).sort((a,b)=>(b.d??-1e9)-(a.d??-1e9));
+  const [a,b]=pgR('l'+code,ag.length),rows=ag.slice(a,b).map(({x,d})=>`<tr><td><b>${esc(x.g.pn||'No. putusan belum diisi')}</b><div class="mu">${esc(x.g.td||'—')}</div></td><td>${jbB(x.i)}${esc(x.i.bb)}${tpL(x.i)}</td><td>${d==null?'—':d+' hari'}</td><td>${ageB(d)}</td></tr>`).join('');
+  const bk=[{l:'0–30 Hari',c:'c1',v:ag.filter(q=>q.d!=null&&q.d<=30).length},{l:'31–90 Hari',c:'c5',v:ag.filter(q=>q.d>30&&q.d<=90).length},{l:'Lebih 90 Hari',c:'c4',v:ag.filter(q=>q.d>90).length},{l:'Tanpa Tgl',c:'c2',v:ag.filter(q=>q.d==null).length}];
+  return `<div class="sl">${nm}</div><div class="lg g4">${kpx('Total Barang Bukti',B.length,nP(B),'pada periode ini')}${kpx('Sudah '+verb,dn.length,nP(dn),p+'% dari total',p)}${kpx('Belum '+verb,dr.length,nP(dr),'menunggu pelaksanaan')}</div>
+  <div class="lg g2e">${cdx('Pelaksanaan per Bulan','Barang Bukti selesai (tgl. pelaksanaan) dibanding belum (tgl. putusan)',lgd([['c1','Selesai'],['c5','Belum']])+barsSvg(ms,[{c:'c1',l:'Selesai',a:by(dn)},{c:'c5',l:'Belum',a:by(dr)}],560,220),'c2')}${cdx('Progres Pelaksanaan','Barang Bukti sudah dibanding belum dilaksanakan',dnb([{v:dn.length,c:'c1',l:'Sudah '+verb},{v:dr.length,c:'c5',l:'Belum '+verb}],p+'%','selesai'),'c1')}</div>
+  <div class="lg g2e">${kindCard(B,'Jenis Barang Bukti','pada periode ini')}${cdx('Umur Belum Dilaksanakan','Jumlah Barang Bukti berdasarkan lama sejak tgl. putusan',colSvg(bk),'c5')}</div>
+  <div class="lg">${cdx('Belum Dilaksanakan',ag.length?ag.length+' Barang Bukti, diurutkan dari yang paling lama (sejak tgl. putusan)':'Semua Barang Bukti sudah dilaksanakan.',ag.length?`<div class="sc2"><table><thead><tr><th>Putusan</th><th>Barang Bukti</th><th>Umur</th><th>Prioritas</th></tr></thead><tbody>${rows}</tbody></table></div><div class="pgr pgs">${pgHTML('l'+code,ag.length,'Barang Bukti','drawLap')}</div>`:'','c4')}</div>`}
 function lapRam(D){const{A,nP,done,ev,inR,pc}=D,ex=lapCtx(D,'r','Eksekusi rampasan','dieksekusi'),LL=A.filter(x=>x.s==='r'&&done(x)&&inR(ev(x))),cn=[0,1,2,3,4].map(n=>LL.filter(x=>lsi(x.i)===n)),sold=LL.filter(x=>lsi(x.i)>=3),val=sold.reduce((a,x)=>a+(+lo(x.i).nLaku||0),0),lim=sold.reduce((a,x)=>a+(+lo(x.i).nl||0),0),fin=cn[4],pn=fin.reduce((a,x)=>a+(+lo(x.i).nLaku||0),0),wt=cn[3].reduce((a,x)=>a+(+lo(x.i).nLaku||0),0);
  const hs=LL.filter(x=>(lo(x.i).hist||[]).length),hn=hs.reduce((a,x)=>a+lo(x.i).hist.length,0),mx=Math.max(...cn.map(c=>c.length),1);
- const fun=LS.map((a,n)=>`<div class="pr"><div class="h"><span>${a[1]}</span><span class="mu">${cn[n].length} Barang Bukti dari ${nP(cn[n])} perkara · ${pc(cn[n].length,LL.length)}%</span></div><div class="pb2"><i style="width:${Math.round(cn[n].length/mx*100)}%"></i></div></div>`).join('');
+ const fun=hb(LS.map((a,n)=>({l:a[1],v:cn[n].length,c:PAL[n%5],t:`${cn[n].length} BB`,p:pc(cn[n].length,LL.length)+'%'})),{max:mx});
  const ms=mrng(sold.map(x=>lo(x.i).tLk)),mv=ms.map(k=>r1(sold.filter(x=>(lo(x.i).tLk||'').slice(0,7)===k).reduce((a,x)=>a+(+lo(x.i).nLaku||0),0)/1e6));
  const pend=LL.filter(x=>lsi(x.i)<4).map(x=>({x,n:lsi(x.i),d:ageD(ltg(x.i))})).sort((a,b)=>(b.d??-1)-(a.d??-1)),[a,b]=pgR('lel2',pend.length),rows=pend.slice(a,b).map(({x,n,d})=>`<tr><td><b>${esc(x.g.pn||'No. putusan belum diisi')}</b><div class="mu">${esc(x.i.bb)}</div></td><td>${kc(LS[n][2].slice(2),LS[n][1])}${(lo(x.i).hist||[]).length?` <span class="mu">· lelang ke-${lo(x.i).hist.length+1}</span>`:''}</td><td>${d==null?'—':d+' hari'}</td></tr>`).join('');
- return ex+`<div class="sl" style="margin-top:14px">Lelang barang rampasan</div><div class="lg g4">${kpx('Barang dilelang',LL.length,nP(LL),'sudah dieksekusi')}${kpv('Nilai laku',rpf(val),lim?pctOf(val,lim)+'% dari nilai limit '+rpf(lim):'—')}${kpv('PNBP masuk',rpf(pn),fin.length+' Barang Bukti selesai disetor')}${kpv('Menunggu penyelesaian',rpf(wt),cn[3].length+' Barang Bukti laku, belum disetor')}</div>
- <div class="lg g2e">${cdx('Alur lelang','Posisi seluruh barang rampasan pada tiap tahap',fun)}${cdx('Nilai laku per bulan','Juta rupiah, berdasarkan tgl. laku lelang',barsSvg(ms,[{c:'c1',l:'Nilai laku',a:mv}],560,230,' juta'))}</div>
- <div class="lg g2e">${cdx('Riwayat tidak laku / wanprestasi',hs.length?hs.length+' Barang Bukti pernah gagal lelang ('+hn+' kali)':'Belum ada Barang Bukti yang gagal lelang.',hs.length?hs.map(x=>`<div style="padding:6px 0;border-top:1px solid var(--bd)"><b>${esc(x.i.bb)}</b><div class="mu">${lo(x.i).hist.map(h=>`ke-${h.no}: ${esc(h.jenis)} (${tgl(h.tWp)})`).join(' · ')}</div></div>`).join(''):'')}
- ${cdx('Menunggu tindakan lelang',pend.length?pend.length+' Barang Bukti, diurutkan dari yang paling lama pada tahapnya':'Tidak ada yang tertunda.',pend.length?`<div class="sc2"><table><thead><tr><th>Putusan / barang</th><th>Tahap</th><th>Umur</th></tr></thead><tbody>${rows}</tbody></table></div><div class="pgr pgs">${pgHTML('lel2',pend.length,'Barang Bukti','drawLap')}</div>`:'')}</div>`}
+ return ex+`<div class="sl">Lelang Barang Rampasan</div><div class="lg g4">${kpx('Barang Dilelang',LL.length,nP(LL),'sudah dieksekusi')}${kpv('Nilai Laku',rpf(val),lim?pctOf(val,lim)+'% dari nilai limit '+rpf(lim):'—')}${kpv('PNBP Masuk',rpf(pn),fin.length+' Barang Bukti selesai disetor')}${kpv('Menunggu Penyelesaian',rpf(wt),cn[3].length+' Barang Bukti laku, belum disetor')}</div>
+ <div class="lg g2e">${cdx('Alur Lelang','Posisi seluruh barang rampasan pada tiap tahap',fun)}${cdx('Nilai Laku per Bulan','Juta rupiah, berdasarkan tgl. laku lelang',barsSvg(ms,[{c:'c1',l:'Nilai laku',a:mv}],560,220,' juta'))}</div>
+ <div class="lg g2e">${cdx('Riwayat Tidak Laku / Wanprestasi',hs.length?hs.length+' Barang Bukti pernah gagal lelang ('+hn+' kali)':'Belum ada Barang Bukti yang gagal lelang.',hs.length?hs.map(x=>`<div style="padding:6px 0;border-top:1px solid var(--bd)"><b>${esc(x.i.bb)}</b><div class="mu">${lo(x.i).hist.map(h=>`ke-${h.no}: ${esc(h.jenis)} (${tgl(h.tWp)})`).join(' · ')}</div></div>`).join(''):'')}
+ ${cdx('Menunggu Tindakan Lelang',pend.length?pend.length+' Barang Bukti, diurutkan dari yang paling lama pada tahapnya':'Tidak ada yang tertunda.',pend.length?`<div class="sc2"><table><thead><tr><th>Putusan / barang</th><th>Tahap</th><th>Umur</th></tr></thead><tbody>${rows}</tbody></table></div><div class="pgr pgs">${pgHTML('lel2',pend.length,'Barang Bukti','drawLap')}</div>`:'')}</div>`}
 function kindCard(L,t,sb){const m={};L.forEach(x=>{const o=bbKind(x.i.bb),k=jbOf(x.i),r=m[k]=m[k]||{q:0,n:0};r.q+=o.q;r.n++});
- const e=Object.entries(m).sort((a,b)=>b[1].q-a[1].q||b[1].n-a[1].n),tq=e.reduce((a,x)=>a+x[1].q,0),mx=Math.max(...e.map(x=>x[1].q),1);
- return cdx(t,e.length?`${e.length} jenis · total ${NF(tq)} unit ${sb||''}`:'Belum ada data.',e.slice(0,12).map(([k,o])=>`<div class="pr"><div class="h"><span>${esc(k)}</span><span class="mu"><b style="color:var(--tx)">${NF(o.q)}</b> unit${o.n!==o.q?' · '+o.n+' entri':''}</span></div><div class="pb2"><i style="width:${pctOf(o.q,mx)}%"></i></div></div>`).join('')+(e.length>12?`<p class="mu" style="margin:8px 0 0">+ ${e.length-12} jenis lainnya</p>`:''))}
-function lapT2(D){const{A,nP,inR,pc}=D,B=A.filter(x=>inR(x.g.tt)),gdc={},gd=k=>k in gdc?gdc[k]:(gdc[k]=gdn(k)),ink=B.filter(x=>gd(gkey(x.i))),sid=B.filter(x=>!gd(gkey(x.i))),nopn=B.filter(x=>x.s!=='p'&&!x.g.pn),by=c=>B.filter(x=>x.s===c);
- const cs=[['Persidangan',by('p'),'c5'],['Dikembalikan',[...by('q'),...by('d')],'c1'],['Dimusnahkan',by('m'),'c4'],['Dirampas Negara',by('r'),'c3'],['Lampiran Berkas',by('l'),'c2']];
- const ms=mrng(B.map(x=>x.g.tt)),mc=(L,k)=>ms.map(m=>L.filter(x=>(x.g.tt||'').slice(0,7)===m).length);
- const jm={};B.forEach(x=>{const k=tj(x.g.jp)||'Lainnya';jm[k]=(jm[k]||0)+1});const jx=Math.max(...Object.values(jm),1);
- const jb=Object.entries(jm).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="pr"><div class="h"><span>${esc(k)}</span><span class="mu">${v} Barang Bukti</span></div><div class="pb2"><i style="width:${pctOf(v,jx)}%"></i></div></div>`).join('')||'<p class="mu">Belum ada data.</p>';
- const tm={};B.forEach(x=>{const k=tipeP(x.g.pdm)||'Tanpa nomor';(tm[k]=tm[k]||[]).push(x)});
- const tb=Object.entries(tm).sort((a,b)=>b[1].length-a[1].length).map(([k,l])=>`<div class="pr"><div class="h"><span>${k}</span><span class="mu">${l.length} Barang Bukti dari ${nP(l)} perkara</span></div><div class="pb2"><i style="width:${pctOf(l.length,B.length)}%"></i></div></div>`).join('')||'<p class="mu">Belum ada data.</p>';
- const km={};B.forEach(x=>{const k=x.g.jk||'Tanpa JPU';km[k]=(km[k]||0)+1});const kx=Math.max(...Object.values(km),1);
- const jp=Object.entries(km).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>`<div class="pr"><div class="h"><span>${esc(k)}</span><span class="mu">${v} Barang Bukti</span></div><div class="pb2"><i style="width:${pctOf(v,kx)}%"></i></div></div>`).join('')||'<p class="mu">Belum ada data.</p>';
- const gm={};sid.forEach(x=>(gm[gkey(x.i)]=gm[gkey(x.i)]||[]).push(x));const ag=Object.values(gm).map(l=>({l,d:ageD(l[0].g.tt)})).sort((a,b)=>(b.d??-1)-(a.d??-1)),[pa,pb]=pgR('lt2',ag.length),
- rows=ag.slice(pa,pb).map(({l,d})=>`<tr><td><b>${esc(l[0].g.pdm||l[0].g.rg||'—')}</b><div class="mu">${esc(l[0].g.td||'—')}</div></td><td>${l.length}</td><td>${d==null?'—':d+' hari'}</td><td>${ageB(d)}</td></tr>`).join('');
- return `<div class="sl">Tahap 2</div><div class="lg g4">${kpx('Total Tahap 2',B.length,nP(B),'berdasarkan tgl. Tahap 2')}${kpx('Masih persidangan',sid.length,nP(sid),'belum ada putusan inkracht',pc(sid.length,B.length))}${kpx('Inkracht',ink.length,nP(ink),'sudah ada putusan',pc(ink.length,B.length))}</div>
- <div class="lg g2e">${cdx('Masuk Tahap 2 per bulan','Barang bukti per bulan, dipisah berdasarkan status putusan',lgd([['c1','Inkracht'],['c5','Persidangan']])+barsSvg(ms,[{c:'c1',l:'Inkracht',a:mc(ink)},{c:'c5',l:'Persidangan',a:mc(sid)}],560,230))}
- ${cdx('Status barang bukti','Komposisi saat ini',segDonut(cs.map(x=>({v:x[1].length,c:x[2],l:x[0]})),B.length,'Barang Bukti')+`<div class="lgd" style="flex-direction:column;gap:6px;margin:8px 0 0">${cs.map(x=>`<span><i class="${x[2]}"></i>${x[0]} ${x[1].length}</span>`).join('')}</div>`)}</div>
- <div class="lg">${cdx('Tipe & jenis perkara','Barang bukti per tipe (PDM = Pidum, PDS = Pidsus) dan per jenis',tb+'<div class="mu" style="margin:14px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.04em">Jenis perkara</div>'+jb)}</div>
- <div class="lg g2e">${cdx('Per Jaksa Penuntut Umum','Enam JPU dengan barang bukti terbanyak',jp)}${cdx('Masih persidangan',ag.length?ag.length+' perkara, diurutkan dari yang paling lama (sejak tgl. Tahap 2)':'Tidak ada perkara yang masih persidangan.',ag.length?`<div class="sc2"><table><thead><tr><th>Perkara</th><th>Barang bukti</th><th>Umur</th><th>Prioritas</th></tr></thead><tbody>${rows}</tbody></table></div><div class="pgr pgs">${pgHTML('lt2',ag.length,'perkara','drawLap')}</div>`:'')}</div>`}
+  const e=Object.entries(m).sort((a,b)=>b[1].q-a[1].q||b[1].n-a[1].n),tq=e.reduce((a,x)=>a+x[1].q,0),top=e.slice(0,8).map(([k,o],n)=>({l:k,v:o.q,c:PAL[n%5]})),rest=e.slice(8).reduce((a,x)=>a+x[1].q,0);
+  if(rest)top.push({l:'Lainnya ('+(e.length-8)+' jenis)',v:rest,c:'c3'});
+  return cdx(t,e.length?`${e.length} jenis · total ${NF(tq)} unit ${sb||''}`:'Belum ada data.',hb(top,{tot:tq}),'c3')}
+function lapT2(D){const{A,nP,inR,pc}=D,B=A.filter(x=>inR(x.g.tt)),gdc={},gd=k=>k in gdc?gdc[k]:(gdc[k]=gdn(k)),ink=B.filter(x=>gd(gkey(x.i))),sid=B.filter(x=>!gd(gkey(x.i))),by=c=>B.filter(x=>x.s===c);
+  const cs=[['Persidangan',by('p'),'c5'],['Dikembalikan',[...by('q'),...by('d')],'c1'],['Dimusnahkan',by('m'),'c4'],['Dirampas Negara',by('r'),'c3'],['Lampiran Berkas',by('l'),'c2']];
+  const ms=mrng(B.map(x=>x.g.tt)),mc=L=>ms.map(m=>L.filter(x=>(x.g.tt||'').slice(0,7)===m).length);
+  const cnt=f=>{const m={};B.forEach(x=>{const k=f(x);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,v],n)=>({l:k,v,c:PAL[n%5]}))};
+  const jp=cnt(x=>tj(x.g.jp)||'Lainnya'),tp=cnt(x=>tipeP(x.g.pdm)||'Tanpa Nomor'),jk=cnt(x=>x.g.jk||'Tanpa JPU').slice(0,6),st=cnt(x=>tpN(x.i.tp)).slice(0,6);
+  const gm={};sid.forEach(x=>(gm[gkey(x.i)]=gm[gkey(x.i)]||[]).push(x));const ag=Object.values(gm).map(l=>({l,d:ageD(l[0].g.tt)})).sort((a,b)=>(b.d??-1)-(a.d??-1)),[pa,pb]=pgR('lt2',ag.length),
+  rows=ag.slice(pa,pb).map(({l,d})=>`<tr><td><b>${esc(l[0].g.pdm||l[0].g.rg||'—')}</b><div class="mu">${esc(l[0].g.td||'—')}</div></td><td>${l.length}</td><td>${d==null?'—':d+' hari'}</td><td>${ageB(d)}</td></tr>`).join('');
+  const bk=[{l:'0–30 Hari',c:'c1',v:ag.filter(x=>x.d!=null&&x.d<=30).length},{l:'31–90 Hari',c:'c5',v:ag.filter(x=>x.d>30&&x.d<=90).length},{l:'Lebih 90 Hari',c:'c4',v:ag.filter(x=>x.d>90).length},{l:'Tanpa Tgl',c:'c2',v:ag.filter(x=>x.d==null).length}];
+  const sg={};B.forEach(x=>sg[gkey(x.i)]=x.g);const gs=Object.values(sg),sy=gs.filter(g=>g.sy).length,spc=pctOf(sy,gs.length);
+  return `<div class="sl">Tahap 2</div><div class="lg g4">${kpx('Total Tahap 2',B.length,nP(B),'berdasarkan tgl. Tahap 2')}${kpx('Masih Persidangan',sid.length,nP(sid),'belum ada putusan inkracht',pc(sid.length,B.length))}${kpx('Inkracht',ink.length,nP(ink),'sudah ada putusan',pc(ink.length,B.length))}${kpv('Sudah Sync Arssys',`${sy} <small>dari ${gs.length} perkara</small>`,spc+'% perkara sudah di-input ke Arssys',spc)}</div>
+  <div class="lg g2e">${cdx('Masuk Tahap 2 per Bulan','Barang Bukti per bulan, dipisah berdasarkan status putusan',lgd([['c1','Inkracht'],['c5','Persidangan']])+barsSvg(ms,[{c:'c1',l:'Inkracht',a:mc(ink)},{c:'c5',l:'Persidangan',a:mc(sid)}],560,220),'c2')}
+  ${cdx('Status Barang Bukti','Komposisi saat ini',dnb(cs.map(x=>({v:x[1].length,c:x[2],l:x[0]})),B.length,'Barang Bukti'),'c1')}</div>
+  <div class="lg g3">${kindCard(B,'Jenis Barang Bukti','pada periode ini')}${cdx('Tipe dan Jenis Perkara','Tipe: PDM = Pidum, PDS = Pidsus',dnb(tp,B.length,'Barang Bukti')+'<div class="sub2">Jenis Perkara</div>'+hb(jp),'c2')}${syncPanel(B)}</div>
+  <div class="lg g2e">${cdx('Per Jaksa Penuntut Umum','Enam JPU dengan Barang Bukti terbanyak',hb(jk),'c3')}${cdx('Tempat Penyimpanan','Barang Bukti berdasarkan lokasi penyimpanan',hb(st),'c5')}</div>
+  <div class="lg g2e">${cdx('Umur Perkara Persidangan','Jumlah perkara berdasarkan lama sejak tgl. Tahap 2',colSvg(bk),'c4')}${cdx('Masih Persidangan',ag.length?ag.length+' perkara, diurutkan dari yang paling lama':'Tidak ada perkara yang masih persidangan.',ag.length?`<div class="sc2"><table><thead><tr><th>Perkara</th><th>Barang Bukti</th><th>Umur</th><th>Prioritas</th></tr></thead><tbody>${rows}</tbody></table></div><div class="pgr pgs">${pgHTML('lt2',ag.length,'perkara','drawLap')}</div>`:'','c4')}</div>`}
 function drawLap(){const D=lapData(),f=D.f,t=D.t;let h;
  h=ltab==='ret'?drawLapRet():'';
  $('lsub').textContent=(ltab==='ret'?'Berdasarkan '+$('pb').options[$('pb').selectedIndex].text:(ltab==='t2'?'Berdasarkan tanggal Tahap 2':'Berdasarkan tanggal pelaksanaan (selesai) atau tanggal putusan (belum)'))+' · '+(f||t?`${f?tgl(f):'awal'} s/d ${t?tgl(t):'sekarang'}`:'semua periode');
  $('lb').value=$('pb').value;$('lf').value=f;$('lt').value=t;document.querySelectorAll('.lret').forEach(e=>e.style.display=ltab==='ret'?'':'none');
  [...$('ltabs').children].forEach((b,n)=>b.classList.toggle('on',['ring','t2','ret','mus','ram','lam'][n]===ltab));
- if(ltab==='ring')h=lapRing(D)+kindCard(D.A,'Jenis barang bukti di Langsa','saat ini (semua tahap)');else if(ltab==='t2')h=lapT2(D);else if(ltab==='mus')h=lapCtx(D,'m','Pemusnahan barang bukti','dimusnahkan');else if(ltab==='lam')h=lapCtx(D,'l','Lampiran berkas perkara','dilampirkan');else if(ltab==='ram')h=lapRam(D);
+ if(ltab==='ring')h=lapRing(D);else if(ltab==='t2')h=lapT2(D);else if(ltab==='mus')h=lapCtx(D,'m','Pemusnahan barang bukti','dimusnahkan');else if(ltab==='lam')h=lapCtx(D,'l','Lampiran berkas perkara','dilampirkan');else if(ltab==='ram')h=lapRam(D);
  $('lapc').innerHTML=h}
 
 /* ── FITUR · Dashboard (pencarian status perkara) ── */
@@ -1545,26 +1514,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});
 </script>
 <style>.kp{position:relative;min-width:220px;padding-right:42px;line-height:1.4}.kp>div{margin:0}.kpt{display:block}.kpn{display:block;font-size:16px;line-height:1.25;margin:0 0 2px}.kp .av{position:absolute!important;top:0;right:0;width:32px!important;height:32px!important;font-size:12px!important;margin:0!important}.kp .mu{margin-top:2px}td.pk{vertical-align:top}</style>
 <style>.dr2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--bd)}.dc>.kp+.dr2{margin-top:10px}.dfb{padding-top:10px;border-top:1px solid var(--bd)}</style>
-<style>
-#lap{gap:0}
-#lap .top{margin-bottom:6px}
-#lap .per{margin:18px 0 6px;gap:10px;font-size:13px;color:var(--mu)}
-#ltabs{margin:18px 0 8px!important}
-#lap .lc{display:block}
-#lap .lg{display:grid;gap:20px;margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-#lap .lg.g2e,#lap .lg.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
-#lap .lg:not(.g2):not(.g2e):not(.g3):not(.g4){grid-template-columns:1fr}
-#lap .card{padding:22px 24px;border-radius:14px;box-shadow:none}
-#lap .card>p:first-child{margin:0 0 6px;font-size:12px;color:var(--mu)}
-#lap .big{font-size:30px;line-height:1.1}
-#lap .big small{display:block;font-size:12px;font-weight:400;color:var(--mu);margin-top:4px}
-#lap .ct{font-size:15px;margin:0 0 2px}
-#lap .cs{margin:0 0 16px;font-size:12px;color:var(--mu)}
-#lap .sl{margin:34px 0 0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
-#lap .pr{margin-bottom:14px}
-#lap table td,#lap table th{padding:10px 12px}
-@media(max-width:860px){#lap .lg,#lap .lg.g2e,#lap .lg.g2{grid-template-columns:1fr 1fr;gap:12px}#lap .lg.g2e,#lap .lg.g2{grid-template-columns:1fr}#lap .card{padding:16px}#lap .big{font-size:24px}}
-</style>
 <style>#cpr{margin-top:8px;padding:0 12px 4px;font-size:11px;color:var(--sidetx,var(--mu));opacity:.6;white-space:nowrap}body.sc #cpr{display:none}@media print{#cpr{display:none}}</style>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
@@ -1620,6 +1569,76 @@ function jbEdit(el,id){const i=t2.find(x=>x.id===id);if(!i)return;const sel=docu
 .syg{display:inline-flex;gap:4px;align-items:center;flex-wrap:nowrap;max-width:100%}.syg .pbn{white-space:nowrap}.sytip{position:relative;display:inline-flex;min-width:0}.sytip .pbn{cursor:default}
 .sytip::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);padding:5px 9px;border-radius:7px;background:var(--tx);color:var(--bg);font-size:11.5px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transform:translateY(-3px);transition:opacity .12s,transform .12s;z-index:60;box-shadow:var(--sh)}
 .sytip:hover::after,.sytip:focus::after{opacity:1;transform:none}
+</style>
+<style>
+/* 6.7: QR di header kartu putih supaya terbaca di latar hijau */
+.pch .qrb{color:#fff;border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.14)}.pch .qrb:hover{color:#fff;border-color:#fff;background:rgba(255,255,255,.3)}
+</style>
+<style>
+/* 6.7: tampilan Laporan & filter */
+.tn-c1{--tn:var(--c1)}.tn-c2{--tn:var(--c2)}.tn-c3{--tn:var(--c3)}.tn-c4{--tn:var(--c4)}.tn-c5{--tn:var(--c5)}
+#lap{gap:0;font-size:13px}#lap .top{margin-bottom:2px}
+#lap .per{margin:8px 0 6px}#ltabs{margin:4px 0 2px!important;max-width:100%;overflow-x:auto}
+#lap .lc{display:block}
+#lap .lg{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+#lap .lg.g2e,#lap .lg.g2{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+#lap .lg.g3{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
+#lap .lg:not(.g2):not(.g2e):not(.g3):not(.g4){grid-template-columns:1fr}
+#lap .card{padding:12px 14px!important;border-radius:14px;box-shadow:var(--sh)}
+#lap .sl{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:14px;font-weight:700;color:var(--tx);text-transform:none;letter-spacing:0}
+#lap .sl::before{content:"";width:4px;height:16px;border-radius:3px;background:var(--ac)}
+/* kartu angka */
+#lap .kx{border-left:4px solid var(--tn,var(--c1))}
+#lap .lg>.kx:nth-child(1){--tn:var(--c2)}#lap .lg>.kx:nth-child(2){--tn:var(--c1)}#lap .lg>.kx:nth-child(3){--tn:var(--c5)}#lap .lg>.kx:nth-child(4){--tn:var(--c3)}
+#lap .tn-ring>.kx:nth-child(1){--tn:var(--c1)}#lap .tn-ring>.kx:nth-child(2){--tn:var(--c2)}#lap .tn-ring>.kx:nth-child(3){--tn:var(--c3)}#lap .tn-ring>.kx:nth-child(4){--tn:var(--c5)}
+#lap .kx>p{margin:0 0 3px!important;font-size:12px!important;font-weight:650;text-transform:none!important;letter-spacing:0!important;color:color-mix(in srgb,var(--tn) 72%,var(--tx))}
+#lap .big{font-size:26px;line-height:1.1;margin:0}#lap .big small{display:block;margin:3px 0 0;font-size:11.5px;font-weight:500;color:var(--mu)}
+#lap .kx .ksub{font-size:11.5px;color:var(--mu);margin-top:3px}
+#lap .kx .bar{height:5px;margin-top:8px;border-radius:99px}#lap .kx .bar i{border-radius:99px;background:var(--tn);transition:width .4s}
+/* panel bernama */
+#lap .card.pnx{padding:0!important;overflow:hidden;border-top:3px solid var(--tn)}
+.pnx .ph{padding:9px 14px 8px;background:color-mix(in srgb,var(--tn) 11%,var(--card));border-bottom:1px solid color-mix(in srgb,var(--tn) 24%,var(--bd))}
+.pnx .ct{font-size:14px;font-weight:700;margin:0;color:color-mix(in srgb,var(--tn) 70%,var(--tx))}.pnx .cs{margin:1px 0 0;font-size:12px;color:var(--mu)}
+.pnx .pbd{padding:12px 14px 14px}
+/* bar horizontal */
+.hb{display:flex;flex-direction:column;gap:8px}
+.hr{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto 36px;align-items:center;gap:8px;font-size:12.5px}
+.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.ht{height:10px;border-radius:99px;background:color-mix(in srgb,var(--tn) 14%,var(--bd));overflow:hidden}
+.ht i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--tn) 70%,#fff),var(--tn));transition:width .4s}
+.hv{text-align:right;font-weight:700;font-size:12.5px}.hp{text-align:right;color:var(--mu);font-size:11px}
+/* donat + legenda */
+.dnb{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.dnb>svg.cv{width:140px!important;max-width:140px!important;margin:0!important;flex:none}
+.dlg{flex:1;min-width:160px;display:flex;flex-direction:column;gap:6px}
+.dlg>div{display:grid;grid-template-columns:10px 1fr auto 38px;gap:8px;align-items:center;font-size:12.5px}
+.dlg i{width:10px;height:10px;border-radius:3px;background:var(--tn)}.dlg b{text-align:right}.dlg em{font-style:normal;color:var(--mu);font-size:11px;text-align:right}
+.sub2{margin:14px 0 8px;font-size:12px;font-weight:650;color:var(--mu)}
+.lgd{font-size:12px;margin-bottom:4px}
+/* daftar tindakan */
+.al2{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--bd);font-size:12.5px}.al2:first-child{border-top:0;padding-top:0}
+.al2 i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c5)}.al2 i.r{background:var(--c4)}.al2 .at{flex:1;min-width:0}.al2 b{white-space:nowrap}
+/* tabel di laporan */
+#lap table{font-size:12.5px}
+#lap th{font-size:11.5px;font-weight:650;text-transform:none;letter-spacing:0;padding:7px 10px;background:color-mix(in srgb,var(--tn,var(--c1)) 10%,var(--card));color:color-mix(in srgb,var(--tn,var(--c1)) 70%,var(--tx));border-bottom:1px solid var(--bd)}
+#lap td{padding:7px 10px;border-top:1px solid var(--bd)}#lap tbody tr:first-child td{border-top:0}
+#lap .sc2{max-height:290px;margin:-2px -2px 0}#lap .pgs{margin-top:6px}
+#lap .tg{margin-top:8px}
+@media(max-width:860px){#lap .big{font-size:22px}.hr{grid-template-columns:minmax(70px,34%) 1fr auto 34px}}
+
+/* 6.7: filter & periode */
+.tools,.per{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:var(--card);border:1px solid var(--bd);border-radius:16px;box-shadow:var(--sh)}
+.per{color:var(--mu);font-size:12px;font-weight:600}
+.tools input:not([type=date]):not([type=checkbox]){flex:1 1 230px;max-width:none;height:36px;padding:0 14px 0 38px!important;border-radius:999px;border:1px solid var(--bd);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f948a' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px center/16px;font-size:13px;transition:border-color .15s,box-shadow .15s}
+.tools select,.per select{appearance:none;-webkit-appearance:none;width:auto;height:36px;padding:0 34px 0 14px!important;border-radius:999px;border:1px solid var(--bd);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f948a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center/13px;font-size:13px;font-weight:500;color:var(--tx);cursor:pointer;transition:border-color .15s,box-shadow .15s,background-color .15s}
+.per select{height:32px;font-size:12px;padding:0 34px 0 12px!important}
+.tools select:hover,.per select:hover,.tools input:hover{border-color:color-mix(in srgb,var(--ac) 55%,var(--bd))}
+.tools select:has(option:checked:not([value=""])){background-color:var(--chip);border-color:var(--ac);color:var(--ac);font-weight:650}
+.tools input:focus,.tools select:focus,.per input:focus,.per select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--chip)}
+.tools input[type=date],.per input[type=date],.per input[type=month]{height:32px;width:auto;padding:0 10px;border-radius:999px;border:1px solid var(--bd);background:var(--bg);font-size:12px}
+.tools .btn,.per .btn{height:36px;border-radius:999px;padding:0 16px;display:inline-flex;align-items:center}
+.per .lk{height:28px;padding:0 12px;border:1px solid var(--bd);border-radius:999px;background:var(--bg);color:var(--tx);font-size:12px;font-weight:600;text-decoration:none;transition:all .15s}.per .lk:hover{border-color:var(--ac);color:var(--ac);background:var(--chip)}
+.tools .seg{margin-left:auto}
+@media(max-width:860px){.tools input:not([type=date]):not([type=checkbox]){flex-basis:100%}.tools select{flex:1 1 130px}}
 </style>
 </body>
 </html>
